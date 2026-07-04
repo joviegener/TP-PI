@@ -1,0 +1,15 @@
+Comentario para nosotros durante el tp:
+
+compilar el codigo en PAMPERO con las siguientes flags:
+
+–pedantic –std=c23 -Wall -Wextra -fsanitize=address
+
+USAR SIEMPRE PARA DETECTAR ERRORES, WARNINGS, ETC.
+
+Reglas de estilo sobre readmes (esta en el doc de consignas):
+
+Es conveniente el uso del archivo README (en mayúsculas) como resumen del contenido que se encuentra en cada directorio. 
+En dicho archivo se explica para qué sirve cada uno de los archivos, cómo generar el ejecutable, como ejecutar el programa.
+Cualquier información que sea útil para el que tiene que generar o usar el ejecutable.
+
+En este archivo despues vamos a poner directorios, indicaciones de compilacion, ejecucion, etc.
