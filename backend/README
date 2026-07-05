@@ -1,6 +1,1 @@
-Directorio backend que va a contener el codigo de procesamiento de los datos y queries
-de NYC y CHI
-
-Se crearon los subdirectorios NYC/ y CHI/ para diferenciar el codigo de cada uno de los ejecutables
-ya que es muy probable que no sea el mismo. Muchas funciones se van a reutilizar asi que se creo el subdirectorio
-libs/ para librerias compartidas (todo esto puede cambiar no pienso que quede fijo, es lo primero que se me ocurrio)
+Archivos backend
