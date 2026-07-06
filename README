@@ -2,7 +2,7 @@ Comentario para nosotros durante el tp:
 
 compilar el codigo en PAMPERO con las siguientes flags:
 
-–pedantic –std=c23 -Wall -Wextra -fsanitize=address
+–pedantic –std=c23 -Wall -Wextra -fsanitize=address -g
 
 USAR SIEMPRE PARA DETECTAR ERRORES, WARNINGS, ETC.
 
