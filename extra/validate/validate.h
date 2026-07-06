@@ -1,5 +1,13 @@
+#include "errorcodes.h"
+#include "format.h"
 
 /*
-devuelve 1 si los argumentos pasados por parametro al main son validos y 0 si no.
+validacion de argumentos
 */
-int validate_arguments(int argc, char * argv[]);
+ERRCODES validate_arguments(int argc, char * argv[]);
+
+
+/*
+devuelve NOT_CSV si los path no son csv y OK si son .csv
+*/
+ERRCODES validate_csv_path(char * path);
