@@ -10,6 +10,7 @@ ERRCODES validate_args_ammount(int argc){
     }
     return OK;
 }
+
 ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num){
 
     //si es solo from_year y to_year es NULL, solo verifico que from_year sea valido
@@ -24,7 +25,6 @@ ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, 
     }
 
     //tengo mas de 3 args, puedo tene 4 (from_year) o 5 (from_year y to_year)
-    
 
     if(argc < MAX_ARGS || convert_str(argv[FROM_YEAR], &endp, from_year_num) != OK){
         *to_year_num = NO_YEAR_CODE;
@@ -41,7 +41,6 @@ ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, 
         }
         return INVALID_YEAR;
     }
-
 
     return OK;
 
