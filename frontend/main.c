@@ -17,7 +17,7 @@ int main(int argc, char * argv[]){
 
     long from_year_num;
     long to_year_num;
-    err = validate_year_gap(argc, argv, &from_year_num, &to_year_num)
+    err = validate_year_gap(argc, argv, &from_year_num, &to_year_num);
     if(err != OK ){
         printf("ERROR id: %d. anios o rango de anios invalido\n", err);
     }
