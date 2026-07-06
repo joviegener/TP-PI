@@ -21,8 +21,6 @@ ERRCODES validate_arguments(int argc, char * argv[]){
         return NOT_CSV;
     }
 
-
-
 }   
 ERRCODES validate_csv_path(char * path){
 
