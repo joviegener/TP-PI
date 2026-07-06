@@ -2,13 +2,15 @@
 #include <stdlib.h>
 #include "validate.h" 
 
+static ERRCODES convert_str(char * year_str, char ** endp, long * year_number);
+
 ERRCODES validate_args_ammount(int argc){
     if(argc > MAX_ARGS || argc < MIN_ARGS){
         return INCORRECT_AMMOUNT;
     }
     return OK;
 }
-ERRCODES validate_year_gap(int argc, char * argv[], long *from_year_num, long *to_year_num){
+ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num){
 
     //si es solo from_year y to_year es NULL, solo verifico que from_year sea valido
     char * endp;
@@ -23,25 +25,23 @@ ERRCODES validate_year_gap(int argc, char * argv[], long *from_year_num, long *t
 
     //tengo mas de 3 args, puedo tene 4 (from_year) o 5 (from_year y to_year)
     
-    if(argc < MAX_ARGS){
-        //significa que argc == 4. solo tengo from year.
-        if(convert_str(argv[FROM_YEAR], endp, from_year_num) != OK){
-            return INVALID_YEAR;
-        }
-    }
-    if(argc == MAX_ARGS){
-        //tengo argc == 5 osea hay from_year y to_year.
-        //el from_year ya lo converti, convierto el to_year y los comapro
-        if(convert_str(argv[TO_YEAR], endp, to_year_num) != OK){
-            return INVALID_YEAR;
-        }
 
-        else{
-            if(*from_year_num > *to_year_num){
-                return INVALID_RANGE;
+    if(argc < MAX_ARGS || convert_str(argv[FROM_YEAR], &endp, from_year_num) != OK){
+        *to_year_num = NO_YEAR_CODE;
+        return INVALID_YEAR;
+    }
+
+    //tengo argc == 5 osea hay from_year y to_year.
+    //el from_year ya lo converti, convierto el to_year y los comapro
+    if(argc == MAX_ARGS){
+        if(convert_str(argv[TO_YEAR], &endp, to_year_num) == OK){
+            if(*from_year_num < *to_year_num){
+                return OK;
             }
         }
+        return INVALID_YEAR;
     }
+
 
     return OK;
 
@@ -49,7 +49,7 @@ ERRCODES validate_year_gap(int argc, char * argv[], long *from_year_num, long *t
 static ERRCODES convert_str(char * year_str, char ** endp, long * year_number){
  
     *year_number = strtol(year_str, endp, BASE);
-    if(*endp != '\0'){
+    if(*(*endp) != '\0'){
         return INVALID_YEAR;
     }
     return OK;

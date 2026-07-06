@@ -1,0 +1,27 @@
+# Variables de compilación exigidas por la consigna
+CC = gcc
+CFLAGS = -pedantic -std=c23 -Wall -Wextra -fsanitize=address -g
+
+# Flags para directorios de headers (-I)
+# Se incluye frontend/validate para que puedas poner #include "validate.h" directamente
+# Se incluye backend/ porque es obligatorio segun la consigna
+INCLUDES = -I./frontend -I./frontend/validate -I./backend
+
+# Archivos fuente actuales
+# (Cuando agregues archivos al backend, deberás sumarlos aquí)
+SOURCES = frontend/main.c frontend/validate/validate.c
+
+# Regla principal: genera ambos ejecutables pedidos
+all: taxiNYC taxiCHI
+
+# Genera el ejecutable para Nueva York
+taxiNYC: $(SOURCES)
+	$(CC) $(CFLAGS) $(INCLUDES) $(SOURCES) -o taxiNYC
+
+# Genera el ejecutable para Chicago
+taxiCHI: $(SOURCES)
+	$(CC) $(CFLAGS) $(INCLUDES) $(SOURCES) -o taxiCHI
+
+# Regla para limpiar los ejecutables
+clean:
+	rm -f taxiNYC taxiCHI
