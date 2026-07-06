@@ -48,7 +48,7 @@ ERRCODES validate_year_gap(int argc, char * argv[], long *from_year_num, long *t
 }
 static ERRCODES convert_str(char * year_str, char ** endp, long * year_number){
  
-    *year_number = strtol(year_str, endp);
+    *year_number = strtol(year_str, endp, BASE);
     if(*endp != '\0'){
         return INVALID_YEAR;
     }
