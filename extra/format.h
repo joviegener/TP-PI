@@ -1,13 +1,15 @@
 /*
 Constantes simbolicas relacionadas con argumentos
 */
-#define TRIP_PATH 1
-#define ZONES_PATH 2
-#define FROM_YEAR 3
-#define TO_YEAR 4
 
 #define MAX_ARGS 5
 #define MIN_ARGS 3
+#define BASE 10
+#define EOS '\0' //end of string
+#define NO_YEAR_CODE -1
 
-    #define CSV_FILETYPE ".csv"
-    #define CSV_FILETYPE_LEN (strlen(CSV_FILETYPE))
+//indice de cada argumento en argv[]
+typedef enum {FILE_NAME = 0, TRIP_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;
+
+#define CSV_FILETYPE ".csv"
+#define CSV_FILETYPE_LEN (strlen(CSV_FILETYPE))

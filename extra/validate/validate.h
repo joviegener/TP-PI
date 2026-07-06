@@ -1,13 +1,10 @@
 #include "errorcodes.h"
 #include "format.h"
 
-/*
-validacion de argumentos
-*/
-ERRCODES validate_arguments(int argc, char * argv[]);
+ERRCODES validate_args_ammount(int argc);
 
+ERRCODES validate_year_gap(int argc, char * argv[], long *from_year_num, long *to_year_num);
 
-/*
-devuelve NOT_CSV si los path no son csv y OK si son .csv
-*/
+static ERRCODES convert_str(char * year_str, char ** endp, long * year_number);
+
 ERRCODES validate_csv_path(char * path);

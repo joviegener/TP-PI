@@ -1,30 +1,64 @@
 #include <string.h>
+#include <stdlib.h>
 #include "validate.h" 
 
-ERRCODES validate_arguments(int argc, char * argv[]){ 
-    /*
-    Validaciones generales de parametros
-    */
+ERRCODES validate_args_ammount(int argc){
     if(argc > MAX_ARGS || argc < MIN_ARGS){
         return INCORRECT_AMMOUNT;
     }
+    return OK;
+}
+ERRCODES validate_year_gap(int argc, char * argv[], long *from_year_num, long *to_year_num){
 
-    ERRCODES errc;
-    /*
-    1) verificar que los dos primeros argumentos sean csv --> devuelve error code NOT_CSV (DONE)
-    2) si hay mas de dos argumentos verificar que sean numeros enteros y positivos -> INVALID_YEAR
-    3) verificar que esos dos argumentos adicionales esten en orden correcto (el primero mas chico o igual que el segundo) --> INVALID_Y_ORDER  
-    */
+    //si es solo from_year y to_year es NULL, solo verifico que from_year sea valido
+    char * endp;
 
-    //para 1) usamos la funcion strstr para validar si aparece .csv en la cadena
-    if(validate_csv_path(argv[1]) != OK || validate_csv_path(argv[2]) != OK){
-        return NOT_CSV;
+    //primero tengo que verificar si from_year y to_year fueron pasados como argumentos
+    if(argc <= MIN_ARGS) {
+        //no me pasaron gap de años, retorno -1 en from_year y to_year
+        *from_year_num = NO_YEAR_CODE;
+        *to_year_num = NO_YEAR_CODE;
+        return OK;
     }
 
-}   
+    //tengo mas de 3 args, puedo tene 4 (from_year) o 5 (from_year y to_year)
+    
+    if(argc < MAX_ARGS){
+        //significa que argc == 4. solo tengo from year.
+        if(convert_str(argv[FROM_YEAR], endp, from_year_num) != OK){
+            return INVALID_YEAR;
+        }
+    }
+    if(argc == MAX_ARGS){
+        //tengo argc == 5 osea hay from_year y to_year.
+        //el from_year ya lo converti, convierto el to_year y los comapro
+        if(convert_str(argv[TO_YEAR], endp, to_year_num) != OK){
+            return INVALID_YEAR;
+        }
+
+        else{
+            if(*from_year_num > *to_year_num){
+                return INVALID_RANGE;
+            }
+        }
+    }
+
+    return OK;
+
+}
+static ERRCODES convert_str(char * year_str, char ** endp, long * year_number){
+ 
+    *year_number = strtol(year_str, endp);
+    if(*endp != '\0'){
+        return INVALID_YEAR;
+    }
+    return OK;
+
+}
+ 
 ERRCODES validate_csv_path(char * path){
 
-    int path_len = strlen(path);
+    size_t path_len = strlen(path);
 
     if(path_len < CSV_FILETYPE_LEN){
         //si la longuitud del path es menor a la longuitud .csv
@@ -32,7 +66,7 @@ ERRCODES validate_csv_path(char * path){
     }
 
     //calcula la posicion donde deberia estar la extension .csv
-    int file_extension_pos = path_len - CSV_FILETYPE_LEN;
+    size_t file_extension_pos = path_len - CSV_FILETYPE_LEN;
     if(strcmp(path + file_extension_pos, CSV_FILETYPE) == 0){
 
         return OK;
