@@ -1,13 +1,12 @@
 #include <stdlib.h>
 #include "tripsadt.h"
-#include "gendefines.h"
 
 /*
 Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 */
 #define CDT_AMMOUNT 1
 
-//estos typedef van a estar definido en el format.h como hizo brizu con ifndef. NO TE ALARMES LORE ESTA TODO BAJO CONTROL
+//estos typedef van a estar definidos con constantes simbolicas del makefile como hizo brizu con ifndef. NO TE ALARMES LORE ESTA TODO BAJO CONTROL
 typedef enum {
     CREDIT_CARD = 0,
     CASH,
@@ -32,10 +31,6 @@ struct datos_de_pago{
     int cant_mismo_inicio_fin; //total de viajes que iniciaron y terminaron en la misma zona y que usaron este medio de pago
     int total_viajes; //total de viajes con este medio de pago
 }
-//array global donde voy a almacenar en cada medio de pago
-//la cantidad de viajes que tuvieron la misma zona de inicio que de fin
-//y la cantidad total de viajes.
-struct datos_de_pago arr_pagos[CANT_MEDIOS];
 
 struct fecha{
 	int dia;
@@ -98,6 +93,10 @@ typedef struct tripsCDT{
     size_t barrio_capacity;
     size_t barrio_ammount;
 
+    //array donde voy a almacenar en cada medio de pago
+    //la cantidad de viajes que tuvieron la misma zona de inicio que de fin
+    //y la cantidad total de viajes.
+    struct datos_de_pago arr_pagos[CANT_MEDIOS];
 }tripsCDT;
 
 tripsADT newtripsADT(void){
@@ -113,5 +112,6 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name){
     */
 
 
+    
 
 }

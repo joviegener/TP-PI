@@ -7,7 +7,7 @@ typedef tripsCDT * tripsADT;
 /*
 Codigos de error que devuelve el adt (conocidos y utilizados por el front)
 */
-typedef enum {ADT_OK = 0, ADT_ERR_MEM, ADT_ERR_ZONE, ADT_ERR_BOROUGH} ADTERRCODE
+typedef enum {ADT_OK = 0, ADT_ERR_MEM, ADT_ERR_ZONE, ADT_ERR_BOROUGH} ADTERRCODE;
 
 tripsADT newtripsADT(void);
 

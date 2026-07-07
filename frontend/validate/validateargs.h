@@ -1,4 +1,4 @@
-#include "errorcodes.h"
+#include "valerrorcodes.h"
 #include "gendefines.h"
 
 VALERRCODES validate_args_ammount(int argc);

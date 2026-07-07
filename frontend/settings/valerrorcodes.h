@@ -1,5 +1,5 @@
-#ifndef ERROR_CODES_H
-#define ERROR_CODES_H
+#ifndef VALERROR_CODES_H
+#define VALERROR_CODES_H
 /*
 Codigos de error de validaciones
 */
