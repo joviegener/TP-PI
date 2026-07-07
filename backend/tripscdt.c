@@ -1,21 +1,30 @@
 #include "tripsadt.h"
+#include "gendefines.h"
 
+//estos typedef van a estar definido en el format.h como hizo brizu con ifndef. NO TE ALARMES LORE ESTA TODO BAJO CONTROL
 typedef enum {
     CREDIT_CARD = 0,
     CASH,
     DISPUTE,
     NO_CHARGE,
     FLEX_FARE,  /* Específico de NYC */
-    MOBILE,     /* Específico de CHI */
-    PRCARD,     /* Específico de CHI */
+    CANT_MEDIOS /* Esta constante guardará el tamaño total del array  */
+} MediosDePagoNYC;
+
+typedef enum {
+    CREDIT_CARD = 0,
+    CASH,
+    DISPUTE,
+    NO_CHARGE,
+    MOBILE,     
+    PRCARD,     
     CANT_MEDIOS /* Esta constante guardará el tamaño total del array (7) */
-} MediosDePago;
+} MediosDePagoCHI;
 
 struct datos_de_pago{
     char * name;
-    int mismo_inicio_fin;
-    int total_viajes;
-	double porcentaje;
+    int cant_mismo_inicio_fin; //total de viajes que iniciaron y terminaron en la misma zona y que usaron este medio de pago
+    int total_viajes; //total de viajes con este medio de pago
 }
 //array global donde voy a almacenar en cada medio de pago
 //la cantidad de viajes que tuvieron la misma zona de inicio que de fin
@@ -32,6 +41,7 @@ struct hora{
 	int minutos;
 	int segundos;
 }
+
 struct datos_horas {
     // Acumuladores (Sumas) de montos totales
     double monto_total_propinas;      
@@ -46,10 +56,10 @@ struct datos_horas {
 
 struct barrio{
 	char * name;
-	struct datos_horas * datos_horas_arr;
+	struct datos_horas * datos_horas_arr; //como es un vector de horas ( 0 a 23 ) deberia ser fijo, despues lo cambiamos    
 }
 
-struct zona_fin_node{
+struct zona_fin{
 	
 	//identidicador y nombre de la zona de fin
 	int id;
@@ -59,15 +69,18 @@ struct zona_fin_node{
 	struct fecha;
 	struct hora;
 
-	//datos cuantitativos de cada viaje
-	double dist; //distancia en millas 
+	double dist; //distancia en millas del viaje
+
+    //cantidad de viajes entre zona inicio y zona fin
+    int cant_viajes;
 }
 
 struct zona_inicio{
 	int id;
 	char * name;
 	barrio * barrio_inicio; //puntero al barrio al que pertenece la zona de inicio
-	zona_fin_node * arr_zonas_fin; 
+    zona_fin * longest_distance_trip; //puntero al viaje con mayor distancia en millas
+	zona_fin * arr_zonas_fin; 
 }
 
 typedef struct tripsCDT{
@@ -82,4 +95,3 @@ typedef struct tripsCDT{
     size_t barrio_ammount;
 
 }tripsCDT;
-

@@ -2,16 +2,16 @@
 #include <stdlib.h>
 #include "validate.h" 
 
-static ERRCODES convert_str(char * year_str, char ** endp, long * year_number);
+static VALERRCODES convert_str(char * year_str, char ** endp, long * year_number);
 
-ERRCODES validate_args_ammount(int argc){
+VALERRCODES validate_args_ammount(int argc){
     if(argc > MAX_ARGS || argc < MIN_ARGS){
         return INCORRECT_AMMOUNT;
     }
     return OK;
 }
 
-ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num){
+VALERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num){
 
     //si es solo from_year y to_year es NULL, solo verifico que from_year sea valido
     char * endp;
@@ -45,7 +45,7 @@ ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, 
     return OK;
 
 }
-static ERRCODES convert_str(char * year_str, char ** endp, long * year_number){
+static VALERRCODES convert_str(char * year_str, char ** endp, long * year_number){
  
     *year_number = strtol(year_str, endp, BASE);
     if(*(*endp) != '\0'){
@@ -55,7 +55,7 @@ static ERRCODES convert_str(char * year_str, char ** endp, long * year_number){
 
 }
  
-ERRCODES validate_csv_path(char * path){
+VALERRCODES validate_csv_path(char * path){
 
     size_t path_len = strlen(path);
 

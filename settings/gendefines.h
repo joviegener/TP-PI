@@ -1,3 +1,11 @@
+#ifndef GEN_DEFINES_H
+#define GEN_DEFINES_H
+/*
+Archivo de constantes simbolicas para ambos tipos de ejecutables
+
+*/
+
+
 /*
 Constantes simbolicas relacionadas con argumentos
 */
@@ -12,4 +20,7 @@ Constantes simbolicas relacionadas con argumentos
 typedef enum {FILE_NAME = 0, TRIP_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;
 
 #define CSV_FILETYPE ".csv"
-#define CSV_FILETYPE_LEN (strlen(CSV_FILETYPE))
+#define CSV_FILETYPE_LEN 4
+
+
+#endif

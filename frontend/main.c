@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "validate.h"
+#include "tripsadt.h"
+#include "errorcodes.h"
 //Usar la flag  -I en gcc para indicar en que path estan los archivos a incluir
 
 int main(int argc, char * argv[]){
@@ -32,8 +34,20 @@ int main(int argc, char * argv[]){
         printf("ERROR id: %d. anios o rango de anios invalido\n", err);
         return err;
     }
+    //creo el new tad
+
 
     //lectura de csv's.
+    /*
+    -> va a llamar a una funcion read dentro de readcsv.c y readcsv va a hacer dos cosas
+    1) Leer el archivo de zonas y llamar a funciones del tad para registrar esas zonas
+    2) leer el archivo de viajes e idem y llamar a funciones del tad para registrar datos de los viajes para luego que lo usen las queries
+    */
+
+    //llamado a las queries
+    /*
+    llamar secuencialmente a queries 1,2,3,4 del tad. Las queries ya crean los archivos de salida
+    */
 
 
     printf("No errores\n");
