@@ -21,6 +21,7 @@ alaracion para nosotros:
     
     DEVUELVE : 
         ->ADT_ERR_MEM si hubo algun problema al reservar memoria
+        ->ERR_ZONE si hubo algun problema al agregar la zona
 
 */
 ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio);

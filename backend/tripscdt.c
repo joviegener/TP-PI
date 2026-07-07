@@ -6,7 +6,10 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 */
 #define CDT_AMMOUNT 1
 #define ZONE_BLOCK 10
+#define BOROUGH_BLOCK 5
 #define HOURS 24
+
+static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize)
 
 typedef struct datos_de_pago{
     char * name;
@@ -89,6 +92,31 @@ typedef struct tripsCDT{
 
 }tripsCDT;
 
+/**
+ * growArray: Agranda un bloque de memoria si la cantidad de elementos alcanzó la capacidad.
+ * Retorna ADT_OK si todo salió bien (o si no fue necesario agrandar).
+ * Retorna ADT_ERR_MEM si falló el realloc.
+ */
+static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize) {
+    // Solo agrandamos si no hay más espacio
+    if (ammount < *capacity) {
+        return ADT_OK;
+    }
+
+    size_t newCap = *capacity + blockSize;
+    // Usamos realloc y un puntero auxiliar para validar (Requisito 713) [4]
+    void * aux = realloc(*array, newCap * elemSize);
+    
+    if (aux == NULL) {
+        return ADT_ERR_MEM;
+    }
+
+    // Actualizamos el puntero original y la capacidad
+    *array = aux;
+    *capacity = newCap;
+    return ADT_OK;
+}
+
 tripsADT newtripsADT(void){
 
     return calloc(CDT_AMMOUNT, sizeof(tripsCDT));
@@ -117,22 +145,12 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio){
     new_zona->arr_zonas_fin = NULL;
     
     //verificar si hay espacio en tripsadt->arr_zonas_inicio
-    if(tripsadt->zone_capacity <= tripsadt->zone_ammount){
-        //si realloc falla nos devuelve null, si le asignamos eso a arr_zonas_inicio y perdemos la referencia al contenido
-        //que ya tiene el array.
-        zona_inicio ** aux = realloc(tripsadt->arr_zonas_inicio, (tripsadt->zone_capacity + ZONE_BLOCK) * sizeof(*tripsadt->arr_zonas_inicio));
-
-        if (aux == NULL) {
-            free(new_zona->name);
-            free(new_zona); //fallo el realloc y no pude agregar la zona neva
-            return ADT_ERR_MEM; 
-        }
-        //Una vez validado, actualizar el puntero real 
-        tripsadt->arr_zonas_inicio = aux; 
-        tripsadt->zone_capacity += ZONE_BLOCK
-    
+    ADTERRCODE err = growArray((void**)&(tripsadt->arr_zonas_inicio), &tripsadt->zone_capacity, tripsadt->zone_ammount, ZONE_BLOCK, sizeof(*tripsadt->arr_zonas_inicio));   
+    if (err != ADT_OK){
+        free(new_zona->name);
+        free(new_zona);
+        return err;
     }
-
     //una vez ya agrandado el vector, agreo new_zona.
     tripsadt->arr_zonas_inicio[tripsadt->zone_ammount] = new_zona;
     tripsadt->zone_ammount++;
@@ -163,9 +181,16 @@ barrio * addBorough(tripsADT tripsadt, char * borough_name){
         new_barrio->datos_horas_arr[i].cant_viajes_cargos_extra = 0;
     }
 
-    //agrego el barrio al array de barrios
-    if(tripsadt->barrio_capacity <= tripsadt->barrio_ammount){
-
+    ADTERRCODE err = growArray((void**)&(tripsadt->barrio_arr), &tripsadt->barrio_capacity, tripsadt->barrio_ammount, BOROUGH_BLOCK, sizeof(*tripsadt->barrio_arr));   
+    if (err != ADT_OK){
+        free(new_barrio->name);
+        free(new_barrio);
+        return err;
     }
-    
+
+    //una vez ya agrandado el vector, agreo new_zona.
+    tripsadt->barrio_arr[tripsadt->barrio_capacity] = new_barrio;
+    tripsadt->barrio_ammount++;
+
+    return ADT_OK;
 }
