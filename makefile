@@ -5,7 +5,7 @@ CFLAGS = -pedantic -std=c23 -Wall -Wextra -fsanitize=address -g
 # Flags para directorios de headers (-I)
 # Se incluye frontend/validate para que puedas poner #include "validate.h" directamente
 # Se incluye backend/ porque es obligatorio segun la consigna
-INCLUDES = -I./frontend -I./frontend/validate -I./backend -I./settings
+INCLUDES = -I./frontend -I./frontend/validate -I./backend -I./frontend/settings
 
 # Archivos fuente actuales
 # (Cuando agregues archivos al backend, deberás sumarlos aquí)
@@ -16,11 +16,11 @@ all: taxiNYC taxiCHI
 
 # Genera el ejecutable para Nueva York
 taxiNYC: $(SOURCES)
-	$(CC) $(CFLAGS) $(INCLUDES) $(SOURCES) -o taxiNYC
+	$(CC) $(CFLAGS) $(INCLUDES) -DNYC $(SOURCES) -o taxiNYC
 
 # Genera el ejecutable para Chicago
 taxiCHI: $(SOURCES)
-	$(CC) $(CFLAGS) $(INCLUDES) $(SOURCES) -o taxiCHI
+	$(CC) $(CFLAGS) $(INCLUDES) -DCHI $(SOURCES) -o taxiCHI
 
 # Regla para limpiar los ejecutables
 clean:

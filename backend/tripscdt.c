@@ -6,26 +6,6 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 */
 #define CDT_AMMOUNT 1
 
-//estos typedef van a estar definidos con constantes simbolicas del makefile como hizo brizu con ifndef. NO TE ALARMES LORE ESTA TODO BAJO CONTROL
-typedef enum {
-    CREDIT_CARD = 0,
-    CASH,
-    DISPUTE,
-    NO_CHARGE,
-    FLEX_FARE,  /* Específico de NYC */
-    CANT_MEDIOS /* Esta constante guardará el tamaño total del array  */
-} MediosDePagoNYC;
-
-typedef enum {
-    CREDIT_CARD = 0,
-    CASH,
-    DISPUTE,
-    NO_CHARGE,
-    MOBILE,     
-    PRCARD,     
-    CANT_MEDIOS /* Esta constante guardará el tamaño total del array (7) */
-} MediosDePagoCHI;
-
 struct datos_de_pago{
     char * name;
     int cant_mismo_inicio_fin; //total de viajes que iniciaron y terminaron en la misma zona y que usaron este medio de pago
@@ -96,7 +76,7 @@ typedef struct tripsCDT{
     //array donde voy a almacenar en cada medio de pago
     //la cantidad de viajes que tuvieron la misma zona de inicio que de fin
     //y la cantidad total de viajes.
-    struct datos_de_pago arr_pagos[CANT_MEDIOS];
+    struct datos_de_pago arr_pagos[PAYMENT_COUNT];
 }tripsCDT;
 
 tripsADT newtripsADT(void){
@@ -109,6 +89,8 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name){
     /*
         Que tengo que hacer:
             1-> Crear la zona con un malloc 
+            2->asignarle una copa del nombre.
+            3->
     */
 
 

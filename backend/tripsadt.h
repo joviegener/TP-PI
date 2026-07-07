@@ -1,6 +1,7 @@
 #ifndef TRIPS_ADT_H
 #define TRIPS_ADT_H
 
+#include "payments.h"
 
 typedef tripsCDT * tripsADT;
 
