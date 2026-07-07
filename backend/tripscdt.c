@@ -6,7 +6,7 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 */
 #define CDT_AMMOUNT 1
 #define ZONE_BLOCK 10
-#define SIZE_OF_ZONE_PTR sizeof(int)
+#define HOURS 24
 
 typedef struct datos_de_pago{
     char * name;
@@ -39,7 +39,7 @@ typedef struct datos_horas {
 
 typedef struct barrio{
 	char * name;
-	datos_horas * datos_horas_arr; //como es un vector de horas ( 0 a 23 ) deberia ser fijo, despues lo cambiamos    
+	datos_horas datos_horas_arr[HOURS]; //como es un vector de horas ( 0 a 23 ) deberia ser fijo, despues lo cambiamos    
 }barrio;
 
 typedef struct zona_fin{
@@ -87,7 +87,6 @@ tripsADT newtripsADT(void){
     return calloc(CDT_AMMOUNT, sizeof(tripsCDT));
 
 }
-
 ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio){
     /*
         Que tengo que hacer:
@@ -132,5 +131,34 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio){
     tripsadt->zone_ammount++;
 
     return ADT_OK;
+}
+barrio * addBorough(tripsADT tripsadt, char * borough_name){
 
+    barrio * new_barrio = malloc(sizeof(barrio));
+    
+    if(new_barrio == NULL){
+        return NULL;
+    }
+
+    new_barrio->name = strdup(borough_name);
+    if(new_barrio->name = NULL){
+        free(new_barrio);
+        return NULL
+    }
+
+    //inicializo en 0 todos los struct horas
+    for(int i = 0; i < HOURS; i++){
+        new_barrio->datos_horas_arr[i].monto_total_propinas = 0;
+        new_barrio->datos_horas_arr[i].monto_total_peajes = 0;
+        new_barrio->datos_horas_arr[i].monto_total_cargos_extra = 0;
+        new_barrio->datos_horas_arr[i].cant_viajes_propinas = 0;
+        new_barrio->datos_horas_arr[i].cant_viajes_peajes = 0;
+        new_barrio->datos_horas_arr[i].cant_viajes_cargos_extra = 0;
+    }
+
+    //agrego el barrio al array de barrios
+    if(tripsadt->barrio_capacity <= tripsadt->barrio_ammount){
+
+    }
+    
 }

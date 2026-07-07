@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "validateargs.h"
-#include "tripsadt.h"
+#include "tripsadt.h"   
 
 //Usar la flag  -I en gcc para indicar en que path estan los archivos a incluir
 
