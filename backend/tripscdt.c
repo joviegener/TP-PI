@@ -12,13 +12,14 @@ typedef struct datos_de_pago{
     char * name;
     int cant_mismo_inicio_fin; //total de viajes que iniciaron y terminaron en la misma zona y que usaron este medio de pago
     int total_viajes; //total de viajes con este medio de pago
-}datos_de_pago;
+} datos_de_pago;
 
 struct fecha{
 	int dia;
 	int mes;
 	int anio;
 }
+
 struct hora{
 	int hora;
 	int minutos;
@@ -35,7 +36,7 @@ typedef struct datos_horas {
     unsigned long cant_viajes_propinas;     
 	unsigned long cant_viajes_peajes;       
     unsigned long cant_viajes_cargos_extra; 
-}datos_hora;
+} datos_hora;
 
 typedef struct barrio{
 	char * name;
@@ -46,23 +47,29 @@ typedef struct zona_fin{
 	
 	//nombre de la zona de fin
 	char * name;
+
+    //cantidad de viajes entre zona inicio y zona fin
+    int cant_viajes;
+}zona_fin;
+
+typedef struct longest_zona_fin{
+	
+	//nombre de la zona de fin
+	char * name;
 	
 	//fecha y hora de inicio del viaje de zona_inicio a zona_fin
 	struct fecha;
 	struct hora;
 
 	double dist; //distancia en millas del viaje
-
-    //cantidad de viajes entre zona inicio y zona fin
-    int cant_viajes;
-}zona_fin;
+} zona_fin;
 
 typedef struct zona_inicio{
 	char * name;
 	barrio * barrio_inicio; //puntero al barrio al que pertenece la zona de inicio
-    zona_fin * longest_distance_trip; //puntero al viaje con mayor distancia en millas
+    longest_zona_fin * longest_distance_trip; //puntero al viaje con mayor distancia en millas
 	zona_fin **arr_zonas_fin; 
-}zona_inicio;
+} zona_inicio;
 
 typedef struct tripsCDT{
 
