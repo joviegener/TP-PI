@@ -24,7 +24,7 @@ alaracion para nosotros:
         ->ERR_ZONE si hubo algun problema al agregar la zona
 
 */
-ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b);
+ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio);
 
 /*
 Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
