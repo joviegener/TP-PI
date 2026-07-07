@@ -1,3 +1,10 @@
+/*
+ESTE ARCHIVO SOLO PERTENECE AL FRONT, LO VAN A USAR:
+    main.c
+    readcsv.c
+    validateargs.c
+*/
+
 #ifndef GEN_DEFINES_H
 #define GEN_DEFINES_H
 /*
@@ -21,6 +28,5 @@ typedef enum {FILE_NAME = 0, TRIP_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos
 
 #define CSV_FILETYPE ".csv"
 #define CSV_FILETYPE_LEN 4
-
 
 #endif

@@ -1,5 +1,11 @@
+#include <stdlib.h>
 #include "tripsadt.h"
 #include "gendefines.h"
+
+/*
+Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
+*/
+#define CDT_AMMOUNT 1
 
 //estos typedef van a estar definido en el format.h como hizo brizu con ifndef. NO TE ALARMES LORE ESTA TODO BAJO CONTROL
 typedef enum {
@@ -61,8 +67,7 @@ struct barrio{
 
 struct zona_fin{
 	
-	//identidicador y nombre de la zona de fin
-	int id;
+	//nombre de la zona de fin
 	char * name;
 	
 	//fecha y hora de inicio del viaje de zona_inicio a zona_fin
@@ -76,7 +81,6 @@ struct zona_fin{
 }
 
 struct zona_inicio{
-	int id;
 	char * name;
 	barrio * barrio_inicio; //puntero al barrio al que pertenece la zona de inicio
     zona_fin * longest_distance_trip; //puntero al viaje con mayor distancia en millas
@@ -95,3 +99,19 @@ typedef struct tripsCDT{
     size_t barrio_ammount;
 
 }tripsCDT;
+
+tripsADT newtripsADT(void){
+
+    return calloc(CDT_AMMOUNT, sizeof(tripsCDT));
+
+}
+
+ADTERRCODE addZone(tripsADT tripsadt, char * zone_name){
+    /*
+        Que tengo que hacer:
+            1-> Crear la zona con un malloc 
+    */
+
+
+
+}

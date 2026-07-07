@@ -1,15 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "validate.h"
+#include "validateargs.h"
 #include "tripsadt.h"
-#include "errorcodes.h"
+
 //Usar la flag  -I en gcc para indicar en que path estan los archivos a incluir
 
 int main(int argc, char * argv[]){
     
     //validaciones de argumentos.
     
-    ERRCODES err;
+    VALERRCODES err;
 
     err = validate_args_ammount(argc);
     if(err != OK){
