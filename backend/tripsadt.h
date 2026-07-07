@@ -8,7 +8,7 @@ typedef tripsCDT * tripsADT;
 /*
 Codigos de error que devuelve el adt (conocidos y utilizados por el front)
 */
-typedef enum {ADT_OK = 0, ADT_ERR_MEM, ADT_ERR_ZONE, ADT_ERR_BOROUGH} ADTERRCODE;
+typedef enum {ADT_OK = 0, ADT_ERR_MEM} ADTERRCODE;
 
 tripsADT newtripsADT(void);
 
@@ -20,8 +20,7 @@ alaracion para nosotros:
     se agrega un PUNTERO a struct zona_inicio al array de zonas_inicio, no un struct
     
     DEVUELVE : 
-        ->ERR_MEM si hubo algun problema al reservar memoria
-        ->ERR_ZONE si hubo algun problema al agregar la zona
+        ->ADT_ERR_MEM si hubo algun problema al reservar memoria
 
 */
 ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio);
