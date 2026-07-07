@@ -8,7 +8,15 @@ Como recorrer el archivo zonas (pre-queries)
 -> GUARDAR EL BARRIO
 
 funciones principales que necesitamos en el tad (todas las funciones static que tengan que llamar estas funciones
-           qiste o no.)
+                                                principales, las vemos despues a medida que escribimos el codigo):
+
+-addZone    (para la implementacion inicial asumimos que no se repite ninguna zona en el archivo zones.csv.
+            cuando terminemos el codigo podemos probar de asumir que nos van a dar zonas repetidas, lo cual llevaria
+            a tener que chequear por cada zona si esta o no dentro del vector de zonas, con un bucle for sobre el arreglo
+            de zonas.)
+-addBorough (a diferencia de las zonas, los barrios si o si van a aparecer repetidos en zones.csv, por lo tanto vamos a 
+            tener que recorrer para cada linea del csv el arreglo de barrios, para saber si el barrio que queremos agregar
+            ya existe o no.)
 
 DESPUES DE LOS ADD HAY QUE HACER UN QSORT (quicksort) EN CADA VECTOR (gemini sabe como hacerlo)
 
