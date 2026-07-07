@@ -13,7 +13,8 @@ typedef enum {ADT_OK = 0, ADT_ERR_MEM, ADT_ERR_ZONE, ADT_ERR_BOROUGH} ADTERRCODE
 tripsADT newtripsADT(void);
 
 /*
-Agrega una zona al array de zonas
+Agrega una zona al array de zonas.
+recibe un puntero a barrio 
 
 alaracion para nosotros: 
     se agrega un PUNTERO a struct zona_inicio al array de zonas_inicio, no un struct
@@ -23,7 +24,7 @@ alaracion para nosotros:
         ->ERR_ZONE si hubo algun problema al agregar la zona
 
 */
-ADTERRCODE addZone(tripsADT tripsadt, char * zone_name);
+ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b);
 
 /*
 Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
