@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "tripsadt.h"
+#include "compare.h"
+#include <stdbool.h>
 
 #ifdef NYC
     typedef enum { PAY_CARD = 0, PAY_CASH, PAY_DISPUTE, PAY_FLEX, PAY_NO_CHARGE, PAYMENT_COUNT } PaymentType;
@@ -16,6 +18,24 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 #define BOROUGH_BLOCK 5
 #define HOURS 24
 
+
+/**
+ * Realiza una búsqueda binaria genérica en un arreglo de punteros.
+ * arr -> Arreglo genérico de punteros (void **).
+ * ammount -> Cantidad actual de elementos en el arreglo.
+ * target -> String a buscar.
+ * cmp -> Puntero a la función que compara el elemento con el target.
+ * found -> Puntero a bool donde se guardará true si se encontró, o false si no.
+ * size_t -> El índice donde se encuentra el elemento, o el índice exacto donde DEBE insertarse si no existe.
+ */
+static int binarySearch(void ** arr, size_t ammount, const char * target, int (*cmp)(const void *, const char *), bool * found);
+
+
+/**
+ * growArray: Agranda un bloque de memoria si la cantidad de elementos alcanzó la capacidad.
+ * Retorna ADT_OK si todo salió bien (o si no fue necesario agrandar).
+ * Retorna ADT_ERR_MEM si falló el realloc.
+ */
 static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize);
 
 typedef struct datos_de_pago{
@@ -90,10 +110,56 @@ typedef struct tripsCDT{
 }tripsCDT;
 
 /**
- * growArray: Agranda un bloque de memoria si la cantidad de elementos alcanzó la capacidad.
- * Retorna ADT_OK si todo salió bien (o si no fue necesario agrandar).
- * Retorna ADT_ERR_MEM si falló el realloc.
+ * Realiza una búsqueda binaria genérica en un arreglo de punteros.
+ * Si no encuentra el elemento, devuelve el índice exacto donde debería insertarse.
+ * * @param arr Arreglo genérico de punteros (void **).
+ * @param ammount Cantidad actual de elementos en el arreglo.
+ * @param target String (nombre) a buscar.
+ * @param cmp Puntero a la función de comparación (el criterio).
+ * @param found Puntero a bool que será 'true' si existe, o 'false' si no.
+ * @return size_t El índice del elemento, o el índice de inserción si no existe.
  */
+static int binarySearch(void ** arr, int ammount, const char * target, int (*cmp)(const void *, const char *), bool * found) {
+    
+    // Paso 1: Manejo de arreglo vacío
+    if (ammount == 0) {
+        *found = false;
+        return 0;
+    }
+
+    // Paso 2: Declaración de límites con tipos con signo (long)
+    int low = 0;
+    int high =  ammount - 1;
+    int mid;
+    int cmpResult;
+
+    // Se asume inicialmente que no se encuentra
+    *found = false;
+
+    // Paso 3: Bucle de partición
+    while (low <= high) {
+        // Cálculo del punto medio
+        mid = low + (high - low) / 2;
+        
+        // Paso 4: Delegación de la comparación
+        cmpResult = cmp(arr[mid], target);
+
+        // Paso 5: Evaluación de resultados
+        if (cmpResult == 0) {
+            *found = true;
+            return mid; //encuentra el resultado
+        } else if (cmpResult < 0) {
+            // El elemento en 'mid' es menor al target. Buscar a la derecha.
+            low = mid + 1;
+        } else {
+            // El elemento en 'mid' es mayor al target. Buscar a la izquierda.
+            high = mid - 1;
+        }
+    }
+    
+    // Paso 6: Retorno del índice de inserción
+    return low;
+}
 static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize) {
     // Solo agrandamos si no hay más espacio
     if (ammount < *capacity) {
@@ -180,6 +246,11 @@ barrioPTR addBorough(tripsADT tripsadt, char * borough_name){
         new_barrio->datos_horas_arr[i].cant_viajes_cargos_extra = 0;
     }
 
+    /*
+    Falta hacer la busqueda binaria para encontrar si el barrio ya fue o no agregado para saber
+    si es necesario agrandar el vector de barrios o no.
+    */
+
     ADTERRCODE err = growArray((void**)&(tripsadt->barrio_arr), &tripsadt->barrio_capacity, tripsadt->barrio_ammount, BOROUGH_BLOCK, sizeof(*tripsadt->barrio_arr));   
     if (err != ADT_OK){
         free(new_barrio->name);
@@ -193,6 +264,41 @@ barrioPTR addBorough(tripsADT tripsadt, char * borough_name){
 
     return new_barrio;
 }
+
+ADTERRCODE registerTripData(
+    tripsADT tripsadt, 
+    fecha * fecha_i, 
+    hora * hora_i, 
+    size_t duration_minutes, 
+    double trip_dist, 
+    char * zona_i, 
+    char * zona_f, 
+    char * payment_type, 
+    bool has_tips, 
+    bool has_tolls, 
+    bool has_extra_charges,
+    double fare_amount,
+    double total_amount
+){
+
+    /*
+    QUERY 1: que datos necesito guardar y donde?
+    Necesito guardar:
+        zona de fin
+    Operaciones:
+        zona_fin->cant_viajes++;
+    
+    Como encuentro la zona fin:
+        binary search para indexar zona inicio
+        binary search en zonas fin para ver si ya fue agregada
+
+        si no fue agregada -> la agrego (reservar memoria, etc) y hago cant_viajes++
+        si fue agregada -> hago cant_viajes++ y listo
+    */
+
+
+}
+
 
 void static freeZonaFin(zona_inicio * zonaInicio) {
     // Si el array de punteros es NULL (ej: no hubo viajes), no hacemos nada
