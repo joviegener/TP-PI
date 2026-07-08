@@ -3,13 +3,16 @@
 
 #include "payments.h"
 
-typedef tripsCDT * tripsADT;
-
+typedef struct tripsCDT * tripsADT;
+typedef struct barrio * barrioPTR;
 /*
 Codigos de error que devuelve el adt (conocidos y utilizados por el front)
 */
 typedef enum {ADT_OK = 0, ADT_ERR_MEM} ADTERRCODE;
 
+/*
+Crea un nuevo trips adt 
+*/
 tripsADT newtripsADT(void);
 
 /*
@@ -24,7 +27,7 @@ alaracion para nosotros:
         ->ERR_ZONE si hubo algun problema al agregar la zona
 
 */
-ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio);
+ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrioPTR b_inicio);
 
 /*
 Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
@@ -37,7 +40,8 @@ retorna NULL si hubo algun error de asignacion
         ->NULL si hubo algun problema reservando memoria
         ->Puntero al barrio que agrego si todo salio bien.
 */
-barrio * addBorough(tripsADT tripsadt, char * borough_name);
+barrioPTR addBorough(tripsADT tripsadt, char * borough_name);
+
 
 
 /*
@@ -45,5 +49,5 @@ liberan los recursos del array de zonas y barrio
 */
 void freeZone(tripsADT tripsadt);
 void freeBorough(tripsADT tripsadt);
-
+void freeTripsADT(tripsADT tripsadt);
 #endif

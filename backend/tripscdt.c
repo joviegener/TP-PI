@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <string.h>
 #include "tripsadt.h"
 
 /*
@@ -9,7 +10,7 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 #define BOROUGH_BLOCK 5
 #define HOURS 24
 
-static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize)
+static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize);
 
 typedef struct datos_de_pago{
     char * name;
@@ -17,19 +18,19 @@ typedef struct datos_de_pago{
     int total_viajes; //total de viajes con este medio de pago
 } datos_de_pago;
 
-struct fecha{
+typedef struct fecha{
 	int dia;
 	int mes;
 	int anio;
-}
+}fecha;
 
-struct hora{
+typedef struct hora{
 	int hora;
 	int minutos;
 	int segundos;
-}
+}hora;
 
-typedef struct datos_horas {
+typedef struct datos_hora {
     // Acumuladores (Sumas) de montos totales
     double monto_total_propinas;      
     double monto_total_peajes;        
@@ -43,7 +44,7 @@ typedef struct datos_horas {
 
 typedef struct barrio{
 	char * name;
-	datos_horas datos_horas_arr[HOURS]; //como es un vector de horas ( 0 a 23 ) deberia ser fijo, despues lo cambiamos    
+	datos_hora datos_horas_arr[HOURS]; //como es un vector de horas ( 0 a 23 ) deberia ser fijo, despues lo cambiamos    
 }barrio;
 
 typedef struct zona_fin{
@@ -61,17 +62,19 @@ typedef struct longest_zona_fin{
 	char * name;
 	
 	//fecha y hora de inicio del viaje de zona_inicio a zona_fin
-	struct fecha;
-	struct hora;
+	fecha fecha_inicio;
+	hora hora_inicio;
 
 	double dist; //distancia en millas del viaje
-} zona_fin;
+} longest_zona_fin;
 
 typedef struct zona_inicio{
 	char * name;
 	barrio * barrio_inicio; //puntero al barrio al que pertenece la zona de inicio
     longest_zona_fin * longest_distance_trip; //puntero al viaje con mayor distancia en millas
 	zona_fin **arr_zonas_fin; 
+    size_t zona_fin_ammount;
+    size_t zona_fin_capacity;
 } zona_inicio;
 
 typedef struct tripsCDT{
@@ -122,7 +125,7 @@ tripsADT newtripsADT(void){
     return calloc(CDT_AMMOUNT, sizeof(tripsCDT));
 
 }
-ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio){
+ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrioPTR b_inicio){
     /*
         Que tengo que hacer:
             1-> Crear la zona con un malloc 
@@ -143,7 +146,9 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio){
     new_zona->barrio_inicio = b_inicio;
     new_zona->longest_distance_trip = NULL;
     new_zona->arr_zonas_fin = NULL;
-    
+    new_zona->zona_fin_ammount = 0;
+    new_zona->zona_fin_capacity = 0;
+
     //verificar si hay espacio en tripsadt->arr_zonas_inicio
     ADTERRCODE err = growArray((void**)&(tripsadt->arr_zonas_inicio), &tripsadt->zone_capacity, tripsadt->zone_ammount, ZONE_BLOCK, sizeof(*tripsadt->arr_zonas_inicio));   
     if (err != ADT_OK){
@@ -157,18 +162,18 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrio * b_inicio){
 
     return ADT_OK;
 }
-barrio * addBorough(tripsADT tripsadt, char * borough_name){
+barrioPTR addBorough(tripsADT tripsadt, char * borough_name){
 
-    barrio * new_barrio = malloc(sizeof(barrio));
+    barrioPTR new_barrio = malloc(sizeof(barrio));
     
     if(new_barrio == NULL){
         return NULL;
     }
 
     new_barrio->name = strdup(borough_name);
-    if(new_barrio->name = NULL){
+    if(new_barrio->name == NULL){
         free(new_barrio);
-        return NULL
+        return NULL;
     }
 
     //inicializo en 0 todos los struct horas
@@ -185,12 +190,62 @@ barrio * addBorough(tripsADT tripsadt, char * borough_name){
     if (err != ADT_OK){
         free(new_barrio->name);
         free(new_barrio);
-        return err;
+        return NULL;
     }
 
     //una vez ya agrandado el vector, agreo new_zona.
-    tripsadt->barrio_arr[tripsadt->barrio_capacity] = new_barrio;
+    tripsadt->barrio_arr[tripsadt->barrio_ammount] = new_barrio;
     tripsadt->barrio_ammount++;
 
-    return ADT_OK;
+    return new_barrio;
 }
+
+void static freeZonaFin(zona_inicio * zonaInicio) {
+    // Si el array de punteros es NULL (ej: no hubo viajes), no hacemos nada
+    if (zonaInicio->arr_zonas_fin == NULL) return;
+
+    for (int i = 0; i < zonaInicio->zona_fin_ammount; i++) {
+       // arr_zonas_fin[i] es un PUNTERO, usamos ->
+       free(zonaInicio->arr_zonas_fin[i]->name); // Liberamos el nombre (strdup)
+       free(zonaInicio->arr_zonas_fin[i]);       // Liberamos el struct zona_fin
+    }
+    free(zonaInicio->arr_zonas_fin); // Liberamos el vector de punteros
+}
+
+void freeZone(tripsADT tripsadt) {
+    for (int i = 0; i < tripsadt->zone_ammount; i++) {
+        // arr_zonas_inicio[i] es un PUNTERO, usamos ->
+        free(tripsadt->arr_zonas_inicio[i]->name);
+        
+        /* No hay que liberar barrio_inicio, Los barrios se liberan en su propia función freeBorough. */
+        
+        // Liberar el viaje más largo si existe
+        if (tripsadt->arr_zonas_inicio[i]->longest_distance_trip != NULL) {
+            //si no pongo este if, y longest_distance_trip es NULL entonces NULL->name da un segfault
+            free(tripsadt->arr_zonas_inicio[i]->longest_distance_trip->name);
+            free(tripsadt->arr_zonas_inicio[i]->longest_distance_trip);
+        }
+        
+        // Liberar el vector interno de zonas de fin
+        freeZonaFin(tripsadt->arr_zonas_inicio[i]);
+        
+        //liberar el struct zona_inicio actual
+        free(tripsadt->arr_zonas_inicio[i]);
+    }
+    free(tripsadt->arr_zonas_inicio); // Liberamos el vector de punteros raíz
+}
+
+void freeBorough(tripsADT tripsadt){
+
+    for(int i = 0; i < tripsadt->barrio_ammount; i++){
+        free(tripsadt->barrio_arr[i]->name);
+        free(tripsadt->barrio_arr[i]);
+    }
+    free(tripsadt->barrio_arr);
+
+}
+
+void freeTripsADT(tripsADT tripsadt){
+    free(tripsadt);
+}
+

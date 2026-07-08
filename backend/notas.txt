@@ -1,6 +1,4 @@
-
 /*
-
 Como recorrer el archivo zonas (pre-queries)
 
 -> GUARDAR LA ZONA
@@ -17,21 +15,53 @@ funciones principales que necesitamos en el tad (todas las funciones static que 
             tener que recorrer para cada linea del csv el arreglo de barrios, para saber si el barrio que queremos agregar
             ya existe o no.)
 
-DESPUES DE LOS ADD HAY QUE HACER UN QSORT (quicksort) EN CADA VECTOR (gemini sabe como hacerlo)
-
 -freeZone
 -freeBorough
 
--registerTripData (Esta funcion es super importante. Va a recorrer millones de lineas donde cada una representa un viaje
-                   Esta funcion va a requerir hacer la busqueda binaria por los vectores ORDENADOS resultantes de addZone y addBorough
+-registerTripData (Esta funcion es super importante.Esta funcion va a requerir hacer la busqueda binaria por los vectores ORDENADOS resultantes de addZone y addBorough
                    Y ademas actualizar todos los campos de cada zona_inicio, zona_fin, barrio, horas, etc, osea todos los datos que 
                    necesitan las queries)
         
-Cuando registerTripData termine de recorrer el archivo csv de trips ya toda la informacion va a estar cargada en sus debidas estructuras
+Cuando registerTripData termine de registrar los trips ya toda la informacion va a estar cargada en sus debidas estructuras
 lista para que sean utilizadas por las queries.
-*/
 
-/*
+DESPUES DE LOS ADD HAY QUE HACER UN QSORT (quicksort) EN CADA VECTOR (gemini sabe como hacerlo)
+
+Problema -> si el front es el que se encarga de recorrer el csv y llamar a addZone y addBorough ¿como hacemos para SI O SI ordenar los vectores
+luego de tener todas las zonas cargadas dentro de arr_zonas_inicio y barrio_arr ?
+
+opcion 1 -> Hacer una funcion sortVect (ver si se puede hacer generica o no) en el tad e indicar al usuario que es obligatorio usarla
+(no me gusta mucho esta opcion)
+
+La funcion registerTripData necesita de los vectores ordenados si o si para poder indexar un vector usando busqueda binaria.
+lo que sucede es que si le damos la opcion al usuario de utilizar dicha funcion (sortVect) y no la utiliza pero llama a registerTripData,
+esta no va a funcionar.
+
+opcion 2 -> definir una varible static en tripscdt.c definida en 0. Y la primera vez que se entra a la funcion registerTripData
+haya un: 
+
+if (var == 0 ){
+    sort();
+    var = 1;
+}
+
+que ordene ambos vectores. 
+
+Como hacemos para ordenar el vector de zonas de fin (la re concha de tu madre)¡?
+
+El vector de zonas de fin se va a tener que ordenar al terminar de registrar todos los trips con registerTripData.
+Por lo tanto podriamos hacerlo en la query1, ya que esta es la que necesita devolver los nombres de la zona de fin
+en orden alfabetico junto a las zonas de inicio. Como la query1 se va a llamar una vez podemos directamente
+recorrer el vector de zonas de inicio (ya ordenadas alfabeticamente) y ordenar su vector de zonas de fin. 
+Ni bien termina de ordenarse el vector de zonas de fin, escribimos los datos de la zona de inicio y 
+de sus respectivas zonas de fin en el archivo de salida. 
+Recien ahi pasamos a ordenar el vector de zonas de fin de la siguiente zona de inicio. 
+Aunque tengamos que ordenar y recorrer el vector para ir imprimiendo
+los valores en el archivo de salida, esto es mucho mas eficiente que primero ordenar TODOS los vectores de zonas de fin y despues
+recien ahi volver a iterar sobre todos los vectores de zonas de inicio y zonas de fin para imprimir los valores en los archivos de salida.
+
+
+
 Como se implementaria cada query
 
 QUERY 1: CHECK
@@ -77,5 +107,4 @@ QUERY 4:
     la query4 convierte este array_pagos en una lista ordenada de forma descendente por porcentaje y desempate por orden
     alfabetico del nombre del metodo de pago. Y luego recorre esta lista para poder imprimir de forma ordenada los datos
     en los archivos de salida.
-
 */
