@@ -2,6 +2,12 @@
 #include <string.h>
 #include "tripsadt.h"
 
+#ifdef NYC
+    typedef enum { PAY_CARD = 0, PAY_CASH, PAY_DISPUTE, PAY_FLEX, PAY_NO_CHARGE, PAYMENT_COUNT } PaymentType;
+#elif defined(CHI)
+    typedef enum { PAY_CREDIT = 0, PAY_CASH, PAY_DISPUTE, PAY_MOBILE, PAY_NO_CHARGE, PAY_PRCARD, PAYMENT_COUNT } PaymentType;
+#endif
+
 /*
 Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 */
@@ -17,18 +23,6 @@ typedef struct datos_de_pago{
     int cant_mismo_inicio_fin; //total de viajes que iniciaron y terminaron en la misma zona y que usaron este medio de pago
     int total_viajes; //total de viajes con este medio de pago
 } datos_de_pago;
-
-typedef struct fecha{
-	int dia;
-	int mes;
-	int anio;
-}fecha;
-
-typedef struct hora{
-	int hora;
-	int minutos;
-	int segundos;
-}hora;
 
 typedef struct datos_hora {
     // Acumuladores (Sumas) de montos totales
@@ -248,4 +242,3 @@ void freeBorough(tripsADT tripsadt){
 void freeTripsADT(tripsADT tripsadt){
     free(tripsadt);
 }
-
