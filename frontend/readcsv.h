@@ -1,0 +1,47 @@
+#ifndef READCSV_H
+#define READCSV_H
+
+#define CANT_PIES 5280
+#define VACIO 0
+
+typedef struct {
+    int dia;
+    int mes;
+    int anio;
+} t_fecha;
+
+typedef struct {
+    int hora;
+    int minuto;
+    int segundo;
+} t_horario;
+
+#ifdef NYC
+    typedef enum {ID = 0, BOROUGH, ZONE} ORDEN_ZONES;
+    typedef enum {PDAY = 0, PMONTH, PYEAR, PHOUR, PMIN, PSEC, DUR_MIN, DIST_MILES, ZI_ID, ZF_ID, PAYMENT_TYPE, TIPS, TOLLS, EXTRA, SUBTOTAL, TOTAL} ORDEN_TRIPS;
+    #define MAX_COLS_ZONES (ZONE + 1)    
+    #define MAX_COLS_TRIPS (TOTAL + 1)
+    #define OBTENER_DISTANCIA(columnas) (atof(columnas[DIST_MILES]))
+    #define OBTENER_SEGUNDOS(columnas) (atoi(columnas[PSEC]))
+    #define HUBO_TIPS(columnas) (atoi(columnas[TIPS]))
+    #define HUBO_TOLLS(columnas) (atoi(columnas[TOLL]))
+    #define HUBO_EXTRA(columnas) (atoi(columnas[EXTRA]))
+#elif defined(CHI)
+    typedef enum {ID = 0, ZONE, BOROUGH} ORDEN_ZONES;
+    typedef enum {PDAY = 0, PMONTH, PYEAR, PHOUR, PMIN, DUR_MIN, DIST_FEET, ZI_ID, ZF_ID, SUBTOTAL, TIPS, TOLLS, EXTRA, TOTAL, PAYMENT_TYPE} ORDEN_TRIPS;   
+    #define MAX_COLS_ZONES (BOROUGH + 1)
+    #define MAX_COLS_TRIPS (PAYMENT_TYPE + 1)
+    #define OBTENER_DISTANCIA(columnas) (atof(columnas[DIST_FEET]) / CANT_PIES)
+    #define OBTENER_SEGUNDOS(columnas) (VACIO)
+    #define HUBO_TIPS(columnas) (columnas[TIPS] == 'Y' ? 1 : 0)
+    #define HUBO_TOLLS(columnas) (columnas[TOLL] == 'Y' ? 1 : 0)
+    #define HUBO_EXTRA(columnas) (columnas[EXTRA] == 'Y' ? 1 : 0)
+#endif
+
+// Funcion que recibe un archivo csv de zonas y carga los datos de todas las zonas en tripsADT
+VALERRCODES readLoadZones(char * filename, tripsADT adt);
+
+// Funcion que recibe un archivo csv de viajes y carga los datos de todos los viajes en tripsADT, habiendo normalizado los datos cuando corresponde
+VALERRCODES readLoadTrips(char * filename, tripsADT adt);
+
+#endif
