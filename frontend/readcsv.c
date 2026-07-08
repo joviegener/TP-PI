@@ -9,6 +9,29 @@
 #define DELIM ";"
 
 
+static void
+parsearLinea(char * row, char * columnas[], int max_columnas) {
+    int i = 0;
+    char * token = strtok(row, DELIM);
+    while (token != NULL && i < max_columnas) {
+        columnas[i++] = token;
+        token = strtok(NULL, DELIM);
+    }
+}
+
+
+static void
+obtenerTiempo(char * columnas[], t_fecha * fecha, t_horario * horario) {
+    fecha->dia = atoi(columnas[PDAY]);
+    fecha->mes = atoi(columnas[PMONTH]);
+    fecha->anio = atoi(columnas[PYEAR]);
+
+    horario->hora = atoi(columnas[PHOUR]);
+    horario->minuto = atoi(columnas[PMIN]);
+    horario->segundo = OBTENER_SEGUNDOS(columnas);
+}
+ 
+
 VALERRCODES
 readLoadZones(char * filename, tripsADT adt) {
     FILE * fileCsv = fopen(filename, "r");
@@ -24,14 +47,8 @@ readLoadZones(char * filename, tripsADT adt) {
 
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_ZONES];
-        int i = 0;
 
-        // Obtiene cada campo del csv y lo guarda
-        char * token = strtok(row, DELIM);
-        while (token != NULL && MAX_COLS_ZONES) {
-            columnas[i++] = token;
-            token = strtok(NULL, DELIM);
-        }
+        parsearLinea(row, columnas, MAX_COLS_ZONES);
 
         // Prepara los datos para pasarle al adt, pasando de un string a lo que corresponda
         int id = atoi(columnas[ID]);
@@ -61,24 +78,14 @@ readLoadTrips(char * filename, tripsADT adt) {
 
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_TRIPS];
-        int i = 0;
-
-        char * token = strtok(row, DELIM);
-        while (token != NULL && MAX_COLS_TRIPS) {
-            columnas[i++] = token;
-            token = strtok(NULL, DELIM);
-        }
+        
+        parsearLinea(row, columnas, MAX_COLS_TRIPS);
 
         // Se preparan los datos. Las macros son usadas en casos donde haya que normalizar
         t_fecha fecha;
-        fecha.dia = atoi(columnas[PDAY]);
-        fecha.mes = atoi(columnas[PMONTH]);
-        fecha.anio = atoi(columnas[PYEAR]);
-
         t_horario horario;
-        horario.hora = atoi(columnas[PHOUR]);
-        horario.minuto = atoi(columnas[PMIN]);
-        horario.segundo = OBTENER_SEGUNDOS(columnas);
+        
+        obtenerTiempo(columnas, &fecha, &horario);
 
         int dur_min = atoi(columnas[DUR_MIN]);
         double trip_dist = OBTENER_DISTANCIA(columnas);

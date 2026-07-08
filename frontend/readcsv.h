@@ -24,7 +24,7 @@ typedef struct {
     #define OBTENER_DISTANCIA(columnas) (atof(columnas[DIST_MILES]))
     #define OBTENER_SEGUNDOS(columnas) (atoi(columnas[PSEC]))
     #define HUBO_TIPS(columnas) (atoi(columnas[TIPS]))
-    #define HUBO_TOLLS(columnas) (atoi(columnas[TOLL]))
+    #define HUBO_TOLLS(columnas) (atoi(columnas[TOLLS]))
     #define HUBO_EXTRA(columnas) (atoi(columnas[EXTRA]))
 #elif defined(CHI)
     typedef enum {ID = 0, ZONE, BOROUGH} ORDEN_ZONES;
@@ -33,9 +33,9 @@ typedef struct {
     #define MAX_COLS_TRIPS (PAYMENT_TYPE + 1)
     #define OBTENER_DISTANCIA(columnas) (atof(columnas[DIST_FEET]) / CANT_PIES)
     #define OBTENER_SEGUNDOS(columnas) (VACIO)
-    #define HUBO_TIPS(columnas) (columnas[TIPS] == 'Y' ? 1 : 0)
-    #define HUBO_TOLLS(columnas) (columnas[TOLL] == 'Y' ? 1 : 0)
-    #define HUBO_EXTRA(columnas) (columnas[EXTRA] == 'Y' ? 1 : 0)
+    #define HUBO_TIPS(columnas) (columnas[TIPS][0] == 'Y' ? 1 : 0)
+    #define HUBO_TOLLS(columnas) (columnas[TOLLS][0] == 'Y' ? 1 : 0)
+    #define HUBO_EXTRA(columnas) (columnas[EXTRA][0] == 'Y' ? 1 : 0)
 #endif
 
 // Funcion que recibe un archivo csv de zonas y carga los datos de todas las zonas en tripsADT
