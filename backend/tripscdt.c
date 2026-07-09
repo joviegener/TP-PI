@@ -6,10 +6,27 @@
 
 #ifdef NYC
     typedef enum { PAY_CARD = 0, PAY_CASH, PAY_DISPUTE, PAY_FLEX, PAY_NO_CHARGE, PAYMENT_COUNT } PaymentType;
+    
+    // Constantes de texto para Nueva York
+    #define STR_PAY_CARD      "Credit card"
+    #define STR_PAY_CASH      "Cash"
+    #define STR_PAY_DISPUTE   "Dispute"
+    #define STR_PAY_FLEX      "Flex Fare"
+    #define STR_PAY_NO_CHARGE "No charge"
+
 #elif defined(CHI)
     typedef enum { PAY_CREDIT = 0, PAY_CASH, PAY_DISPUTE, PAY_MOBILE, PAY_NO_CHARGE, PAY_PRCARD, PAYMENT_COUNT } PaymentType;
+    
+    // Constantes de texto para Chicago
+    #define STR_PAY_CREDIT    "Credit card"
+    #define STR_PAY_CASH      "Cash"
+    #define STR_PAY_DISPUTE   "Dispute"
+    #define STR_PAY_MOBILE    "Mobile"
+    #define STR_PAY_NO_CHARGE "No charge"
+    #define STR_PAY_PRCARD    "Prcard"
 #endif
 
+typedef struct barrio * barrioPTR;
 /*
 Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 */
@@ -17,7 +34,7 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 #define ZONE_BLOCK 10
 #define BOROUGH_BLOCK 5
 #define HOURS 24
-
+#define INVALID -1
 
 /**
  * Realiza una búsqueda binaria genérica en un arreglo de punteros.
@@ -26,7 +43,7 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
  * target -> String a buscar.
  * cmp -> Puntero a la función que compara el elemento con el target.
  * found -> Puntero a bool donde se guardará true si se encontró, o false si no.
- * size_t -> El índice donde se encuentra el elemento, o el índice exacto donde DEBE insertarse si no existe.
+ * int -> El índice donde se encuentra el elemento, o el índice exacto donde DEBE insertarse si no existe.
  */
 static int binarySearch(void ** arr, size_t ammount, const char * target, int (*cmp)(const void *, const char *), bool * found);
 
@@ -37,6 +54,29 @@ static int binarySearch(void ** arr, size_t ammount, const char * target, int (*
  * Retorna ADT_ERR_MEM si falló el realloc.
  */
 static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize);
+
+/*
+Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
+alaracion para nosotros: 
+    se agrega un PUNTERO a struct barrio al array de barrios, no el struct 
+
+retorna NULL si hubo algun error de asignacion
+
+    DEVUELVE:
+        ->NULL si hubo algun problema reservando memoria
+        ->Puntero al barrio que agrego si todo salio bien.
+*/
+static barrioPTR addBorough(tripsADT tripsadt, char * borough_name);
+
+static void freeBorough(tripsADT tripsadt);
+
+static ADTERRCODE insertZonaFin(zona_inicio * zona_i_ptr, char * zona_fin_name, size insert_idx);
+
+static void cargarDatosLongest(longest_zona_fin * dest, const char * name, const fecha * f, const hora * h, size_t duration, double dist);
+
+static int compararCronologia(const fecha * f1, const hora * h1, const fecha * f2, const hora * h2);
+
+static int getPaymentIndex(const char * payment_type);
 
 typedef struct datos_de_pago{
     char * name;
@@ -76,19 +116,22 @@ typedef struct longest_zona_fin{
 	char * name;
 	
 	//fecha y hora de inicio del viaje de zona_inicio a zona_fin
-	fecha fecha_inicio;
-	hora hora_inicio;
-
-	double dist; //distancia en millas del viaje
+	fecha fecha_i;
+	hora hora_i;
+    size_t duration_minutes;
+	
+    double dist; //distancia en millas del viaje
 } longest_zona_fin;
 
 typedef struct zona_inicio{
 	char * name;
-	barrio * barrio_inicio; //puntero al barrio al que pertenece la zona de inicio
+    char * id;
+	barrioPTR barrio_inicio; //puntero al barrio al que pertenece la zona de inicio
     longest_zona_fin * longest_distance_trip; //puntero al viaje con mayor distancia en millas
 	zona_fin **arr_zonas_fin; 
     size_t zona_fin_ammount;
     size_t zona_fin_capacity;
+
 } zona_inicio;
 
 typedef struct tripsCDT{
@@ -109,6 +152,46 @@ typedef struct tripsCDT{
 
 }tripsCDT;
 
+static int getPaymentIndex(const char * payment_type) {
+    #ifdef NYC
+        if (strcmp(payment_type, STR_PAY_CARD) == 0){
+            return PAY_CARD;
+        }  
+        if (strcmp(payment_type, STR_PAY_CASH) == 0){ 
+            return PAY_CASH;
+        }
+        if (strcmp(payment_type, STR_PAY_DISPUTE) == 0){
+            return PAY_DISPUTE;
+        }
+        if (strcmp(payment_type, STR_PAY_FLEX) == 0){
+            return PAY_FLEX
+        }
+        if (strcmp(payment_type, STR_PAY_NO_CHARGE) == 0){
+            return PAY_NO_CHARGE;
+        }
+    #elif defined(CHI)
+        if (strcmp(payment_type, STR_PAY_CREDIT) == 0){
+            return PAY_CREDIT;
+        }
+        if (strcmp(payment_type, STR_PAY_CASH) == 0){
+            return PAY_CASH;
+        }
+        if (strcmp(payment_type, STR_PAY_DISPUTE) == 0){
+            return PAY_DISPUTE;
+        }
+        if (strcmp(payment_type, STR_PAY_MOBILE) == 0){
+            return PAY_MOBILE;
+        }
+        if (strcmp(payment_type, STR_PAY_NO_CHARGE) == 0){
+            return PAY_NO_CHARGE;
+        }
+        if (strcmp(payment_type, STR_PAY_PRCARD) == 0){
+            return PAY_PRCARD;
+        }
+    #endif
+    return INVALID; // Por si viene un valor inválido o no reconocido
+}
+
 /**
  * Realiza una búsqueda binaria genérica en un arreglo de punteros.
  * Si no encuentra el elemento, devuelve el índice exacto donde debería insertarse.
@@ -117,9 +200,9 @@ typedef struct tripsCDT{
  * @param target String (nombre) a buscar.
  * @param cmp Puntero a la función de comparación (el criterio).
  * @param found Puntero a bool que será 'true' si existe, o 'false' si no.
- * @return size_t El índice del elemento, o el índice de inserción si no existe.
+ * @return int El índice del elemento, o el índice de inserción si no existe.
  */
-static int binarySearch(void ** arr, int ammount, const char * target, int (*cmp)(const void *, const char *), bool * found) {
+static size_t binarySearch(void ** arr, int ammount, const char * target, int (*cmp)(const void *, const char *), bool * found) {
     
     // Paso 1: Manejo de arreglo vacío
     if (ammount == 0) {
@@ -158,7 +241,7 @@ static int binarySearch(void ** arr, int ammount, const char * target, int (*cmp
     }
     
     // Paso 6: Retorno del índice de inserción
-    return low;
+    return (size_t)low;
 }
 static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize) {
     // Solo agrandamos si no hay más espacio
@@ -167,7 +250,7 @@ static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, si
     }
 
     size_t newCap = *capacity + blockSize;
-    // Usamos realloc y un puntero auxiliar para validar (Requisito 713) [4]
+    // Usamos realloc y un puntero auxiliar para validar
     void * aux = realloc(*array, newCap * elemSize);
     
     if (aux == NULL) {
@@ -182,10 +265,30 @@ static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, si
 
 tripsADT newtripsADT(void){
 
-    return calloc(CDT_AMMOUNT, sizeof(tripsCDT));
+    tripsADT new_adt = calloc(CDT_AMMOUNT, sizeof(tripsCDT));
+    if (new_adt == NULL) {
+        return NULL;
+    }
+    // Inicializamos los nombres estáticos de los medios de pago para la Query 4
+    #ifdef NYC
+        new_adt->arr_pagos[PAY_CARD].name = STR_PAY_CARD;
+        new_adt->arr_pagos[PAY_CASH].name = STR_PAY_CASH;
+        new_adt->arr_pagos[PAY_DISPUTE].name = STR_PAY_DISPUTE;
+        new_adt->arr_pagos[PAY_FLEX].name = STR_PAY_FLEX;
+        new_adt->arr_pagos[PAY_NO_CHARGE].name = STR_PAY_NO_CHARGE;
+    #elif defined(CHI)
+        new_adt->arr_pagos[PAY_CREDIT].name = STR_PAY_CREDIT;
+        new_adt->arr_pagos[PAY_CASH].name = STR_PAY_CASH;
+        new_adt->arr_pagos[PAY_DISPUTE].name = STR_PAY_DISPUTE;
+        new_adt->arr_pagos[PAY_MOBILE].name = STR_PAY_MOBILE;
+        new_adt->arr_pagos[PAY_NO_CHARGE].name = STR_PAY_NO_CHARGE;
+        new_adt->arr_pagos[PAY_PRCARD].name = STR_PAY_PRCARD;
+    #endif
 
+    return new_adt;
 }
-ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrioPTR b_inicio){
+
+ADTERRCODE addZone(tripsADT tripsadt, char * id, char * zone_name, char * b_inicio){
     /*
         Que tengo que hacer:
             1-> Crear la zona con un malloc 
@@ -203,7 +306,16 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrioPTR b_inicio){
         free(new_zona);
         return ADT_ERR_MEM;
     }
-    new_zona->barrio_inicio = b_inicio;
+    new_zona->id = strdup(id);
+    if(new_zona->id == NULL){
+        free(new_zona->name);
+        free(new_zona);
+        return ADT_ERR_MEM;
+    }
+    new_zona->barrio_inicio = addBorough(tripsadt, b_inicio);
+    if(new_zona->barrio_inicio == NULL){
+        return ADT_ERR_MEM;
+    }
     new_zona->longest_distance_trip = NULL;
     new_zona->arr_zonas_fin = NULL;
     new_zona->zona_fin_ammount = 0;
@@ -222,21 +334,35 @@ ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrioPTR b_inicio){
 
     return ADT_OK;
 }
-barrioPTR addBorough(tripsADT tripsadt, char * borough_name){
+static barrioPTR addBorough(tripsADT tripsadt, char * borough_name){
 
+    bool found;
+    size_t insert_idx = binarySearch((void **)tripsadt->barrio_arr, tripsadt->barrio_ammount, borough_name, cmpBarrioNombreBsearch, &found);
+
+    // Si ya existe, se retorna directamente el puntero sin hacer malloc
+    if (found == true) {
+        return tripsadt->barrio_arr[insert_idx];
+    }
+
+    // Si no existe, PRIMERO se verifica el espacio y se agranda el vector si es necesario
+    ADTERRCODE err = growArray((void**)&(tripsadt->barrio_arr), &tripsadt->barrio_capacity, tripsadt->barrio_ammount, BOROUGH_BLOCK, sizeof(*tripsadt->barrio_arr));   
+    if (err != ADT_OK) {
+        return NULL;
+    }
+
+    // SEGUNDO: Se reserva la memoria para el nuevo barrio
     barrioPTR new_barrio = malloc(sizeof(barrio));
-    
-    if(new_barrio == NULL){
+    if (new_barrio == NULL) {
         return NULL;
     }
 
     new_barrio->name = strdup(borough_name);
-    if(new_barrio->name == NULL){
+    if (new_barrio->name == NULL) {
         free(new_barrio);
         return NULL;
     }
 
-    //inicializo en 0 todos los struct horas
+    // Inicialización en 0 de todos los struct horas
     for(int i = 0; i < HOURS; i++){
         new_barrio->datos_horas_arr[i].monto_total_propinas = 0;
         new_barrio->datos_horas_arr[i].monto_total_peajes = 0;
@@ -246,29 +372,92 @@ barrioPTR addBorough(tripsADT tripsadt, char * borough_name){
         new_barrio->datos_horas_arr[i].cant_viajes_cargos_extra = 0;
     }
 
-    /*
-    Falta hacer la busqueda binaria para encontrar si el barrio ya fue o no agregado para saber
-    si es necesario agrandar el vector de barrios o no.
-    */
-
-    ADTERRCODE err = growArray((void**)&(tripsadt->barrio_arr), &tripsadt->barrio_capacity, tripsadt->barrio_ammount, BOROUGH_BLOCK, sizeof(*tripsadt->barrio_arr));   
-    if (err != ADT_OK){
-        free(new_barrio->name);
-        free(new_barrio);
-        return NULL;
+    // TERCERO: Se desplazan los elementos hacia la derecha para hacer el hueco
+    // Solo se mueve si el índice de inserción no es exactamente el final del vector
+    size_t elementos_a_mover = tripsadt->barrio_ammount - insert_idx;
+    
+    if (elementos_a_mover > 0) {  
+        //tranquila lore ya me fije que memmove sea de la liberia estandar de C
+        memmove(&(tripsadt->barrio_arr[insert_idx + 1]), 
+                &(tripsadt->barrio_arr[insert_idx]), 
+                elementos_a_mover * sizeof(barrioPTR));
     }
 
-    //una vez ya agrandado el vector, agreo new_zona.
-    tripsadt->barrio_arr[tripsadt->barrio_ammount] = new_barrio;
+    // CUARTO: Se inserta el nuevo barrio y se incrementa la cantidad
+    tripsadt->barrio_arr[insert_idx] = new_barrio;
     tripsadt->barrio_ammount++;
 
     return new_barrio;
 }
+static ADTERRCODE insertZonaFin(zona_inicio * zona_i_ptr, char * zona_fin_name, size_t insert_idx){
+
+    //1)verifico si hay espacio en el vector de zonas de fin, sino, lo agranda
+    ADTERRCODE err = growArray((void**)&(zona_i_ptr->arr_zonas_fin), &(zona_i_ptr->zona_fin_capacity), zona_i_ptr->zona_fin_ammount, ZONE_BLOCK, sizeof(*zona_i_ptr->arr_zonas_fin));
+    if( err != ADT_OK){
+        return err;
+    }
+
+    //ahora que hay espacio, muevo a la derecha todos los punteros a zona_fin del vector zoan_i_ptr
+    // Solo se mueve si el índice de inserción no es exactamente el final del vector
+    size_t elementos_a_mover = zona_i_ptr->zona_fin_ammount - insert_idx;
+    
+    if (elementos_a_mover > 0) {  
+        //tranquila lore ya me fije que memmove sea de la liberia estandar de C
+        memmove(&(zona_i_ptr->arr_zonas_fin[insert_idx + 1]), 
+                &(zona_i_ptr->arr_zonas_fin[insert_idx]), 
+                elementos_a_mover * sizeof(*zona_i_ptr->arr_zonas_fin));
+    }
+
+    //creo la zona y la inserto
+    zona_fin * new_zona_fin = malloc(sizeof(zona_fin));
+    if (new_zona_fin == NULL) {
+        return ADT_ERR_MEM;
+    }
+
+    //Copia del nombre y reseteo de contadores (Query 1 y 2)
+    new_zona_fin->name = zona_fin_name;
+    new_zona_fin->cant_viajes = 1; // Primer viaje registrado
+    
+    //Insertar en el hueco y actualizar contador
+    zona_i_ptr->arr_zonas_fin[insert_idx] = new_zona_fin;
+    zona_i_ptr->zona_fin_ammount++;
+
+    return ADT_OK;
+
+}
+
+static void cargarDatosLongest(longest_zona_fin * dest, char * name, const fecha * f, const hora * h, size_t duration, double dist) {
+    dest->name = name;
+    dest->fecha_i = *f;  // Copia directa de toda la struct fecha
+    dest->hora_i = *h;    // Copia directa de toda la struct hora
+    dest->duration_minutes = duration;
+    dest->dist = dist;
+}
+
+// Compara dos momentos cronológicamente. Retorna > 0 si el primero es más RECIENTE que el segundo.
+static int compararCronologia(const fecha * f1, const hora * h1, const fecha * f2, const hora * h2) {
+    if (f1->anio != f2->anio){
+        return f1->anio - f2->anio;
+    } 
+    if (f1->mes != f2->mes) {
+        return f1->mes - f2->mes;
+    }  
+    if (f1->dia != f2->dia){
+        return f1->dia - f2->dia;
+    }
+    if (h1->hora != h2->hora){
+        return h1->hora - h2->hora;
+    } 
+    if (h1->minutos != h2->minutos) {
+        return h1->minutos - h2->minutos;
+    }
+    return h1->segundos - h2->segundos;
+}
 
 ADTERRCODE registerTripData(
     tripsADT tripsadt, 
-    fecha * fecha_i, 
-    hora * hora_i, 
+    fecha * fecha_inicio, 
+    hora * hora_inicio, 
     size_t duration_minutes, 
     double trip_dist, 
     char * zona_i, 
@@ -277,41 +466,130 @@ ADTERRCODE registerTripData(
     bool has_tips, 
     bool has_tolls, 
     bool has_extra_charges,
-    double fare_amount,
-    double total_amount
+    double total_amount,
+    size_t from_year,
+    size_t to_year
 ){
+    //PRIMERO QUE NADA ORDENO EL VECTOR DE ZONAS POR ID y barrios Por nombre
+    static int sorted = 0;
+    if(sorted == 0){
+        sorted = 1;
+        //ordeno vector de zonas en base al id
+        qsort(tripsadt->arr_zonas_inicio, tripsadt->zone_ammount, sizeof(*tripsadt->arr_zonas_inicio), cmpZonaInicioIDQsort);
+    }
 
-    /*
-    QUERY 1: que datos necesito guardar y donde?
-    Necesito guardar:
-        zona de fin
-    Operaciones:
-        zona_fin->cant_viajes++;
-    
-    Como encuentro la zona fin:
-        binary search para indexar zona inicio
-        binary search en zonas fin para ver si ya fue agregada
+    //busco la zona de inicio y fin con binary search por id en el vector de zonas inicio
+    //para validar si existen en la ciudad, si no existen
+    //no guardo ningun dato
+    bool found_zonaI = false;
+    size_t idx_zonaI = binarySearch((void**)tripsadt->arr_zonas_inicio, tripsadt->zone_ammount, zona_i, cmpZonaIDBsearch, &found_zonaI);
+    bool found_ZonaF = false;
+    size_t idx_zonaF = binarySearch((void**)tripsadt->arr_zonas_inicio, tripsadt->zone_ammount, zona_f, cmpZonaIDBsearch, &found_zonaF);
 
-        si no fue agregada -> la agrego (reservar memoria, etc) y hago cant_viajes++
-        si fue agregada -> hago cant_viajes++ y listo
-    */
+    if(found_zonaI && found_ZonaF){
+        // si ambas zonas son validas, puedo continuar la ejecucion
+        
+        /*
+            1)  Busco si la zona de fin esta o no en el vector de zonas de fin
+                por NOMBRE, asi me devuelve el id donde insertar
+        */
+        //como encontre la zona de fin en el vector de zonas de inicio, me guardo su nombre como target para el bsearch
+        char * aux_name = tripsadt->arr_zonas_inicio[idx_zonaF]->name;
 
+        bool found = false;
+        //busco si la zona de fin ya fue agregada en el array de zonas de fin
+        int idx = binarySearch((void**)tripsadt->arr_zonas_inicio[idx_zonaI]->arr_zonas_fin, tripsadt->arr_zonas_inicio[idx_zonaI]->zona_fin_ammount, aux_name, cmpZonaFinNombreBsearch, &found);
+        if(found){
+            //si la encontro solo actualizo los datos
+            tripsadt->arr_zonas_inicio[idx_zonaI]->arr_zonas_fin[idx]->cant_viajes++;
+        }
+        else{
+            //llamo una funcion para insertar la zona de fin en idx
+            ADTERRCODE err = insertZonaFin(tripsadt->arr_zonas_inicio[idx_zonaI], aux_name, idx);
+            if(err != ADT_OK){
+                return err;
+            }
+        }
+        //DATOS PARA LA QUERY 2
+        //comparo distancia, la hora y fecha que me pasaron por parametro
+        //con la fecha y hora del viaje mas largo.
+        //si no hay viaje mas largo, creo la estructura y pongo la informacion
+        //de la zona de fin que acabo de crear 
+        
+        //cree punteros auxiliares para mas comodidad
+        zona_inicio * aux_zonaI = tripsadt->arr_zonas_inicio[idx_zonaI];
+        longest_zona_fin * aux_longest = aux_zonaI->longest_distance_trip;
 
+        if (aux_longest == NULL) {
+            // Es el primer viaje: creamos la estructura
+            aux_longest = malloc(sizeof(*aux_longest));
+            if (aux_longest == NULL){
+                return ADT_ERR_MEM;
+            }
+            aux_zonaI->longest_distance_trip = aux_longest;
+            
+            // Le asignamos directamente los datos del viaje actual (incluyendo trip_dist)
+            cargarDatosLongest(aux_longest, aux_name, fecha_inicio, hora_inicio, duration_minutes, trip_dist);
+        } 
+        else {
+            // Ya existía un viaje: comparamos distancias
+            if (trip_dist > aux_longest->dist) {
+                cargarDatosLongest(aux_longest, aux_name, fecha_inicio, hora_inicio, duration_minutes, trip_dist);
+            } 
+            else if (trip_dist == aux_longest->dist) {
+                //Misma distancia, desempatamos optando por el más RECIENTE (> 0)
+                if (compararCronologia(fecha_inicio, hora_inicio, &aux_longest->fecha_i, &aux_longest->hora_i) > 0) {
+                    cargarDatosLongest(aux_longest, aux_name, fecha_inicio, hora_inicio, duration_minutes, trip_dist);
+                }
+            }
+        }
+
+        //DATOS PARA LA QUERY 3
+        barrioPTR aux_barrio_ptr = aux_zonaI->barrio_inicio;
+        //indexo el vector de horas del barrio con hora_inicio->hora y actualizo 
+        //los datos.
+        if(has_tips){
+            aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].monto_total_propinas += total_amount;
+            aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].cant_viajes_propinas++;
+        }
+        if(has_tolls){
+            aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].monto_total_peajes += total_amount;
+            aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].cant_viajes_peajes++;
+        }
+        if(has_extra_charges){
+            aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].monto_total_cargos_extra += total_amount;
+            aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].cant_viajes_cargos_extra++;
+        }
+
+        //query 4
+        // Validamos el rango de años
+        if (fecha_inicio->anio >= from_year && fecha_inicio->anio <= to_year) {
+            
+            int pay_idx = getPaymentIndex(payment_type);
+            
+            // Si el medio de pago es válido y está mapeado
+            if (pay_idx != INVALID) {
+                // 1. Sumamos siempre al total de viajes de este medio de pago
+                tripsadt->arr_pagos[pay_idx].total_viajes++;
+
+                // 2. Si inició y terminó en la misma zona, sumamos al contador específico
+                if (strcmp(aux_zonaI->name, aux_name) == 0) {
+                    tripsadt->arr_pagos[pay_idx].cant_mismo_inicio_fin++;
+                }
+            }
+        }
+    }
+    return ADT_OK;
 }
-
 
 void static freeZonaFin(zona_inicio * zonaInicio) {
-    // Si el array de punteros es NULL (ej: no hubo viajes), no hacemos nada
     if (zonaInicio->arr_zonas_fin == NULL) return;
-
     for (int i = 0; i < zonaInicio->zona_fin_ammount; i++) {
-       // arr_zonas_fin[i] es un PUNTERO, usamos ->
-       free(zonaInicio->arr_zonas_fin[i]->name); // Liberamos el nombre (strdup)
-       free(zonaInicio->arr_zonas_fin[i]);       // Liberamos el struct zona_fin
+       // NO liberar ->name porque es un puntero compartido
+       free(zonaInicio->arr_zonas_fin[i]); // Solo liberás el struct zona_fin
     }
-    free(zonaInicio->arr_zonas_fin); // Liberamos el vector de punteros
+    free(zonaInicio->arr_zonas_fin);
 }
-
 void freeZone(tripsADT tripsadt) {
     for (int i = 0; i < tripsadt->zone_ammount; i++) {
         // arr_zonas_inicio[i] es un PUNTERO, usamos ->
@@ -333,18 +611,17 @@ void freeZone(tripsADT tripsadt) {
         free(tripsadt->arr_zonas_inicio[i]);
     }
     free(tripsadt->arr_zonas_inicio); // Liberamos el vector de punteros raíz
+    freeBorough(tripsadt);
 }
 
-void freeBorough(tripsADT tripsadt){
+static void freeBorough(tripsADT tripsadt){
 
     for(int i = 0; i < tripsadt->barrio_ammount; i++){
         free(tripsadt->barrio_arr[i]->name);
         free(tripsadt->barrio_arr[i]);
     }
     free(tripsadt->barrio_arr);
-
 }
-
 void freeTripsADT(tripsADT tripsadt){
     free(tripsadt);
 }

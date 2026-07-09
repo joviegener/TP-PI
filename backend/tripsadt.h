@@ -2,7 +2,6 @@
 #define TRIPS_ADT_H
 
 typedef struct tripsCDT * tripsADT;
-typedef struct barrio * barrioPTR;
 /*
 Codigos de error que devuelve el adt (conocidos y utilizados por el front)
 */
@@ -38,20 +37,7 @@ alaracion para nosotros:
         ->ERR_ZONE si hubo algun problema al agregar la zona
 
 */
-ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, barrioPTR b_inicio);
-
-/*
-Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
-alaracion para nosotros: 
-    se agrega un PUNTERO a struct barrio al array de barrios, no el struct 
-
-retorna NULL si hubo algun error de asignacion
-
-    DEVUELVE:
-        ->NULL si hubo algun problema reservando memoria
-        ->Puntero al barrio que agrego si todo salio bien.
-*/
-barrioPTR addBorough(tripsADT tripsadt, char * borough_name);
+ADTERRCODE addZone(tripsADT tripsadt, char * zone_name, char * b_inicio);
 
 /*
 
@@ -67,9 +53,9 @@ pickup_day;pickup_month;pickup_year;pickup_hour;pickup_minute;pickup_second;dura
 */
 ADTERRCODE registerTripData(
     tripsADT tripsadt, 
-    fecha * fecha_i, 
-    hora * hora_i, 
-    size_t duration_minutes, 
+    fecha * fecha_inicio, 
+    hora * hora_inicio, 
+    double duration_minutes, 
     double trip_dist, 
     char * zona_i, 
     char * zona_f, 
@@ -77,16 +63,14 @@ ADTERRCODE registerTripData(
     bool has_tips, 
     bool has_tolls, 
     bool has_extra_charges,
-    double fare_amount,
-    double total_amount
+    double total_amount,
+    size_t from_year,
+    size_t to_year
 )
-
-
 
 /*
 liberan los recursos del array de zonas y barrio
 */
 void freeZone(tripsADT tripsadt);
-void freeBorough(tripsADT tripsadt);
 void freeTripsADT(tripsADT tripsadt);
 #endif

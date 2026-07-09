@@ -1,41 +1,50 @@
 #include "compare.h"
 
-int cmpZonaInicioQsort(const void * a, const void * b) {
-    /*
-    a es la dirección de memoria de la "caja" dentro del arreglo (arr_zonas_inicio[i]).
-    ptrA es esa misma dirección, pero ahora el compilador sabe que es un doble puntero.
-    (*ptrA) significa: "ir a esa caja del arreglo y sacar lo que hay adentro". 
-    Lo que hay adentro es el puntero  (zona_inicio*) devuelto originalmente por malloc.
-    (*ptrA)->name significa: "ahora que se tiene el puntero real a la estructura, acceder a su campo name".
+/* --- COMPARACIONES PARA QSORT (Doble Puntero) --- */
+
+// Ordenar el vector principal por ID (usando strings)
+int cmpZonaInicioIDQsort(const void * a, const void * b) {
+    /* 
+    Al ser strings, ya no podemos restar. Usamos strcmp.
+    Recordamos que qsort pasa la dirección de la "cajita" (puntero a puntero).
     */
     const zona_inicio * const * ptrA = (const zona_inicio * const *)a;
     const zona_inicio * const * ptrB = (const zona_inicio * const *)b;
-    /*
-    Los casteos los hacemos para indicar que esos punteros genericos que recibimos, 
-    son un puntero a un puntero.
     
-    Notas para entenderlo bien yo: 
-        ptrA = ¿Dónde está la caja en el vector? (direccion dentro del vector del puntero a struct)
-        *ptrA = ¿Qué hay dentro de la caja? (La dirección del struct, osea el puntero a struct).
-        (*ptrA)->... = Ir a esa dirección del struct y leer el dato.
-    */
+    // strcmp devuelve exactamente lo que qsort necesita (<0, 0, >0)
+    return strcmp((*ptrA)->id, (*ptrB)->id);
+}
+// Para Query 1 y 2: Ordenar el vector principal alfabéticamente al final
+int cmpZonaInicioNombreQsort(const void * a, const void * b) {
+    const zona_inicio * const * ptrA = (const zona_inicio * const *)a;
+    const zona_inicio * const * ptrB = (const zona_inicio * const *)b;
     return strcmp((*ptrA)->name, (*ptrB)->name);
-}   
-
-// Criterio de comparacion para la binary search de barrios
-int cmpBarrioBsearch(const void * elemento, const char * target) {
-    const barrio * b = (const barrio *)elemento; 
-    return strcmp(b->name, target);
 }
 
-//criterio de comparacion de binary search para zonas de fin
-int cmpZonaFinBsearch(const void * elemento, const char * target) {
+/* --- COMPARACIONES PARA BINARYSEARCH --- */
+
+/**
+ * cmpZonaIDBsearch: Compara el ID de una zona (struct) con un ID buscado (string).
+ * Sirve tanto para validar pu_location_id como do_location_id en el vector principal.
+ * 
+ * @param elemento: Puntero a la estructura zona_inicio (casteado de void *)
+ * @param targetID: El string del ID que estamos buscando (ej: "234" o "080201")
+ */
+int cmpZonaIDBsearch(const void * elemento, const char * targetID) {
+    const zona_inicio * zi = (const zona_inicio *)elemento;
+    
+    // Compara el string almacenado en la struct con el string del CSV
+    return strcmp(zi->id, targetID);
+}
+
+// Para tu inserción ordenada en arr_zonas_fin (alfabético por nombre)
+int cmpZonaFinNombreBsearch(const void * elemento, const char * targetName) {
     const zona_fin * zf = (const zona_fin *)elemento;
-    return strcmp(zf->name, target);
+    return strcmp(zf->name, targetName);
 }
 
-//criterio de comparacion de binary search para zonas de inicio
-int cmpZonaFinBsearch(const void * elemento, const char * target) {
-    const zona_inicio * zi = (const zona_inicio *)elemento; 
-    return strcmp(zi->name, target);
+// Para ordenar por orden alfabetico los barrios y para binary search
+int cmpBarrioNombreBsearch(const void * elemento, const char * targetName) {
+    const barrio * b = (const barrio *)elemento; 
+    return strcmp(b->name, targetName);
 }
