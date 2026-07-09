@@ -5,8 +5,16 @@ typedef struct tripsCDT * tripsADT;
 /*
 Codigos de error que devuelve el adt (conocidos y utilizados por el front)
 */
-typedef enum {ADT_OK = 0, ADT_ERR_MEM} ADTERRCODE;
-
+typedef enum {
+    ADT_OK = 0,
+    ADT_ERR_MEM,
+    ADT_ERR_FAIL,
+    ADT_PAGOS_OUT_OF_IDX,
+    ADT_ERR_NO_PAY,
+    ADT_ERR_NO_ZONES,
+    ADT_ERR_NO_ADT,
+    ADT_ERR_NO_BOROUGH
+} ADTERRCODE;
 
 typedef struct fecha{
 	int dia;
@@ -23,7 +31,7 @@ typedef struct hora{
 /*
 Crea un nuevo trips adt 
 */
-tripsADT newtripsADT(void);
+tripsADT newtripsADT(signed long from_year, signed long to_year);
 
 /*
 Agrega una zona al array de zonas.
@@ -64,9 +72,40 @@ ADTERRCODE registerTripData(
     bool has_tolls, 
     bool has_extra_charges,
     double total_amount,
-    size_t from_year,
-    size_t to_year
 )
+/* Iteradores para Q1 - voy a tener que agregar las siguientes cosas al TAD para recorrer
+    aquellos vectores sin dimension fija zonas iniciales, zonas finales, barrios:
+    toBegin = empieza en la primera posicion
+    hasNext = se fija si hay siguiente --> con lo que voy a recorrer vec
+    current = para guardar el nombre del lugar en el que estoy ahora parado
+    next = pasa al siguiente elemento
+*/
+//comienzo en la primera zona
+void toBegin_zonaInicial(tripsADT trips);
+//me fijo si tiene sigueinte zona o si ya llegue al final
+int hasNext_zonaInicial(tripsADT trips);
+//copio en name la zona en la que etoy parada
+void current_zonaInicial(tripsADT trips, char * name);
+//me voy a la proxima zona de incio
+void next_zonaInicial(tripsADT trips);
+//iteradores de la zona de fin
+void toBegin_zonaFinal(tripsADT trips);
+
+int hasNext_zonaFin(tripsADT trips);
+
+void next_zonaFin(tripsADT trips);
+
+ADTERRCODE getZonaFinData(tripsADT trips, char * name_zona_fin, int *total_trips);
+ADTERRCODE getLongestZonaFin(tripsADT trips, char * zona_fin, int *distance, fecha * date, hora * tiempo);
+void toBegin_barrio(tripsADT trips);
+int hasNext_barrio(tripsADT trips);
+void current_barrio(tripsADT trips, char * barrio_name);
+void next_barrio(tripsADT trips);
+
+ADTERRCODE getBarrioData(tripsADT trips, int hora, double * propinas, double *peajes, double *extra, int *nA);
+
+ADTERRCODE getPagosData(tripsADT trips, int metodo, double * porcentaje, char * payment_type);
+void calcular_porcentaje(tripsADT tripsadt);
 
 size_t addedZones(tripsADT adt);
 /*

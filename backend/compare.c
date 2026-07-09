@@ -48,3 +48,21 @@ int cmpBarrioNombreBsearch(const void * elemento, const char * targetName) {
     const barrio * b = (const barrio *)elemento; 
     return strcmp(b->name, targetName);
 }
+
+int compare_pagos(const void * a, const void * b){
+    // 1. Castear los punteros genéricos. 
+    // Como el arreglo contiene (datos_de_pago *), qsort pasa un (datos_de_pago **)
+    const datos_de_pago * pago_a = *(const datos_de_pago **)a;
+    const datos_de_pago * pago_b = *(const datos_de_pago **)b;
+
+    // 2. Comparación por porcentaje descendente (de mayor a menor)
+    if (pago_a->porcentaje > pago_b->porcentaje) {
+        return -1; 
+    }
+    if (pago_a->porcentaje < pago_b->porcentaje) {
+        return 1;
+    }
+
+    // 3. Desempate alfabético ascendente (A-Z) en caso de igual porcentaje
+    return strcmp(pago_a->name, pago_b->name);
+}

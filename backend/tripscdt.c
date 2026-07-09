@@ -35,6 +35,8 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 #define BOROUGH_BLOCK 5
 #define HOURS 24
 #define INVALID -1
+#define INVALID_YEAR -1
+
 
 /**
  * Realiza una búsqueda binaria genérica en un arreglo de punteros.
@@ -78,10 +80,15 @@ static int compararCronologia(const fecha * f1, const hora * h1, const fecha * f
 
 static int getPaymentIndex(const char * payment_type);
 
+static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year);
+
+void calcular_porcentaje(tripsADT tripsadt);
+
 typedef struct datos_de_pago{
-    char * name;
+    char * name; 
     int cant_mismo_inicio_fin; //total de viajes que iniciaron y terminaron en la misma zona y que usaron este medio de pago
     int total_viajes; //total de viajes con este medio de pago
+    double porcentaje;
 } datos_de_pago;
 
 typedef struct datos_hora {
@@ -145,13 +152,50 @@ typedef struct tripsCDT{
     size_t barrio_capacity;
     size_t barrio_ammount;
 
-    //array donde voy a almacenar en cada medio de pago
-    //la cantidad de viajes que tuvieron la misma zona de inicio que de fin
-    //y la cantidad total de viajes.
-    datos_de_pago arr_pagos[PAYMENT_COUNT];
+    size_t currentZoneIdx;
+    size_t currentBarrioIdx;
+
+    signed long from_year;
+    signed long to_year;
+
+    //array de punteros a struct datos de pago
+    datos_de_pago * arr_pagos[PAYMENT_COUNT];
 
 }tripsCDT;
 
+static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year) {
+    long from = tripsadt->from_year;
+    long to = tripsadt->to_year;
+
+    // Caso 1: Ambos son negativos -> Se consideran todos los viajes (sin filtro)
+    if (from < 0 && to < 0) {
+        return true;
+    }
+
+    // Caso 2: to_year es negativo pero from_year es positivo -> Desde 'from' en adelante
+    if (from >= 0 && to < 0) {
+        return trip_year >= (size_t)from;
+    }
+
+    // Caso 3: Ambos son positivos -> Rango cerrado [from, to] inclusive
+    if (from >= 0 && to >= 0) {
+        return (trip_year >= (size_t)from && trip_year <= (size_t)to);
+    }
+
+    // Por seguridad defensiva, si cae en un caso no contemplado (ej: from < 0 y to >= 0)
+    return false; 
+}
+void calcular_porcentajes(tripsADT tripsadt){
+    for(int i = 0; i < PAYMENT_COUNT; i++){
+        if (tripsadt->arr_pagos[i]->total_viajes > 0) {
+            
+            tripsadt->arr_pagos[i]->porcentaje = (double)tripsadt->arr_pagos[i]->cant_mismo_inicio_fin / tripsadt->arr_pagos[i]->total_viajes;
+        } else {
+            tripsadt->arr_pagos[i]->porcentaje = 0.0;
+        }
+    }
+    qsort(tripsadt->arr_pagos, PAYMENT_COUNT, sizeof(datos_de_pago *), compare_pagos);
+}
 static int getPaymentIndex(const char * payment_type) {
     #ifdef NYC
         if (strcmp(payment_type, STR_PAY_CARD) == 0){
@@ -164,7 +208,7 @@ static int getPaymentIndex(const char * payment_type) {
             return PAY_DISPUTE;
         }
         if (strcmp(payment_type, STR_PAY_FLEX) == 0){
-            return PAY_FLEX
+            return PAY_FLEX;
         }
         if (strcmp(payment_type, STR_PAY_NO_CHARGE) == 0){
             return PAY_NO_CHARGE;
@@ -263,12 +307,31 @@ static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, si
     return ADT_OK;
 }
 
-tripsADT newtripsADT(void){
+tripsADT newtripsADT(signed long from_year, signed long to_year){
 
     tripsADT new_adt = calloc(CDT_AMMOUNT, sizeof(tripsCDT));
     if (new_adt == NULL) {
         return NULL;
     }
+    
+    // Reservamos memoria e inicializamos cada estructura de pago individualmente
+    for (int i = 0; i < PAYMENT_COUNT; i++) {
+        new_adt->arr_pagos[i] = malloc(sizeof(datos_de_pago));
+        if (new_adt->arr_pagos[i] == NULL) {
+            // deberías liberar los anteriores y el new_adt para evitar leaks.
+            for (int j = 0; j < i; j++) {
+                free(new_adt->arr_pagos[j]);
+            }
+            free(new_adt);
+            return NULL;
+        }
+        //inicializo los contadores en 0
+        new_adt->arr_pagos[i]->cant_mismo_inicio_fin = 0;
+        new_adt->arr_pagos[i]->total_viajes = 0;
+        new_adt->arr_pagos[i]->porcentaje = 0.0;
+        new_adt->arr_pagos[i]->name = NULL; // Por las dudas
+    }
+
     // Inicializamos los nombres estáticos de los medios de pago para la Query 4
     #ifdef NYC
         new_adt->arr_pagos[PAY_CARD].name = STR_PAY_CARD;
@@ -467,8 +530,7 @@ ADTERRCODE registerTripData(
     bool has_tolls, 
     bool has_extra_charges,
     double total_amount,
-    size_t from_year,
-    size_t to_year
+
 ){
     //PRIMERO QUE NADA ORDENO EL VECTOR DE ZONAS POR ID y barrios Por nombre
     static int sorted = 0;
@@ -561,20 +623,21 @@ ADTERRCODE registerTripData(
             aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].cant_viajes_cargos_extra++;
         }
 
-        //query 4
-        // Validamos el rango de años
-        if (fecha_inicio->anio >= from_year && fecha_inicio->anio <= to_year) {
+
+        // QUERY 4
+        // Verificamos si el año del viaje actual entra en el rango configurado en el ADT
+        if (IsYearInFilterRange(tripsadt, fecha_inicio->anio)) {
             
             int pay_idx = getPaymentIndex(payment_type);
             
-            // Si el medio de pago es válido y está mapeado
-            if (pay_idx != INVALID) {
-                // 1. Sumamos siempre al total de viajes de este medio de pago
-                tripsadt->arr_pagos[pay_idx].total_viajes++;
+            // Si el medio de pago es válido y se encuentra mapeado en el enum
+            if (pay_idx != INVALID_YEAR) {
+                // 1. Incrementamos siempre el total de viajes para este medio de pago
+                tripsadt->arr_pagos[pay_idx]->total_viajes++;
 
                 // 2. Si inició y terminó en la misma zona, sumamos al contador específico
                 if (strcmp(aux_zonaI->name, aux_name) == 0) {
-                    tripsadt->arr_pagos[pay_idx].cant_mismo_inicio_fin++;
+                    tripsadt->arr_pagos[pay_idx]->cant_mismo_inicio_fin++;
                 }
             }
         }
@@ -583,6 +646,160 @@ ADTERRCODE registerTripData(
 }
 size_t addedZones(tripsADT adt){
     return adt->zone_ammount;
+}
+
+void toBegin_zonaInicial(tripsADT trips){
+    if(trips == NULL){
+        return;
+    }
+    static int sorted_name = 0;
+    if(sorted_name == 0){
+        sorted_name = 1;
+        //ordeno vector de zonas en base al id
+        qsort(tripsadt->arr_zonas_inicio, tripsadt->zone_ammount, sizeof(*tripsadt->arr_zonas_inicio),  cmpZonaInicioNombreQsort);
+    }
+    trips->currentZoneIdx = 0;
+}
+
+int hasNext_zonaInicial(tripsADT trips){
+    if(trips == NULL){
+        return ADT_ERR_MEM;
+    }
+    return trips->currentZoneIdx < trips->zone_ammount;
+}   
+//copio en name la zona en la que etoy parada
+void current_zonaInicial(tripsADT trips, char * name_q1){
+    if(trips == NULL || trips->zone_ammount == 0 ) {
+        return;
+    }
+    strcpy(name_q1, trips->arr_zonas_inicio[trips->currentZoneIdx]->name);
+}
+
+//me voy a la proxima zona de incio
+void next_zonaInicial(tripsADT trips){
+    if (trips->currentZoneIdx < trips->zone_ammount){
+       return;
+    }
+    trips->currentZoneIdx++;
+}
+//iteradores de la zona de fin
+void toBegin_zonaFinal(tripsADT trips){
+    if(trips == NULL || trips->zone_ammount == 0 || trips->arr_zonas_inicio == NULL) {
+        return;
+    }
+    trips->arr_zonas_inicio[trips->currentZoneIdx]->current_ZonaFinalIdx = 0;
+}
+int hasNext_zonaFin(tripsADT trips){
+    if(trips == NULL|| trips->zone_ammount == 0 || trips->arr_zonas_inicio == NULL) {
+        return 0;
+    }
+    return trips->arr_zonas_inicio[trips->currentZoneIdx]->current_ZonaFinalIdx < trips->arr_zonas_inicio[trips->currentZoneIdx]->zona_fin_amount;
+}
+/*
+   En esta funcion como ningun otra queary usa zonas finales del mismo modo que la 1, paso a la próxima 
+   zona, pero antes guarda los datos 
+*/
+void next_zonaFin(tripsADT trips){
+    if (trips == NULL || !hasNext_zonaFin(trips)){
+        return;
+    }
+    trips->arr_zonas_inicio[trips->currentZoneIdx]->current_ZonaFinalIdx++;
+}
+
+ADTERRCODE getZonaFinData(tripsADT trips, char * name_zona_fin, int *total_trips){
+    if(trips == NULL){
+        return ADT_ERR_NO_ADT;
+    }
+    if(trips->arr_zonas_inicio != NULL){
+        int idx_inicio = trips->currentZoneIdx;
+        int idx_fin = trips->arr_zonas_inicio[trips->currentZoneIdx]->current_ZonaFinalIdx;
+        strcpy(name_zona_fin, trips->arr_zonas_inicio[idx_inicio]->arr_zonas_fin[idx_fin]->name);
+        *total_trips = trips->arr_zonas_inicio[idx_inicio]->arr_zonas_fin[idx_fin]->cant_viajes;
+        return ADT_OK;
+    }
+    return ADT_ERR_NO_ZONES;
+}
+
+ADTERRCODE getLongestZonaFin(tripsADT trips, char * zona_fin, int *distance, fecha * date, hora * tiempo){
+    //mientras se le haya cargado algun viaje reservo los valores
+    if(trips->arr_zonas_inicio == NULL) {
+        return ADT_ERR_NO_ZONES ;
+    }
+
+    struct longest_zona_fin * zona_actual_longest = trips->arr_zonas_inicio[trips->currentZoneIdx]->longest_distance_trip;
+    strcpy(zona_fin, zona_actual_longest->name);
+    *distance = zona_actual_longest->dist; //luego en el print redondeo a dos
+    *date = zona_actual_longest->fecha_inicio;
+    *tiempo = zona_actual_longest->hora_inicio;
+    return ADT_OK;
+
+}
+
+void toBegin_barrio(tripsADT trips){
+    if(trips == NULL){
+        return;
+    }
+    trips->currentBarrioIdx = 0;
+}
+//me fijo si tiene sigueinte zona o si ya llegue al final
+ADTERRCODE hasNext_barrio(tripsADT trips){
+    if(trips == NULL){
+        return ADT_ERR_NO_BOROUGH;
+    }
+    return trips->currentBarrioIdx < trips->barrio_ammount;
+}
+
+//copio en name la zona en la que etoy parada
+void current_barrio(tripsADT trips, char * barrio_name){
+    if (trips == NULL || trips->barrio_ammount == 0 || trips->barrio_arr == NULL){
+        return ADT_ERR_NO_BOROUGH;
+    }
+    strcpy(barrio_name, trips->barrio_arr[trips->currentBarrioIdx]->name);
+}
+//me voy a la proxima zona de incio
+void next_barrio(tripsADT trips){
+    if (hasNext_barrio(trips) == ADT_ERR_NO_BOROUGH){
+        return;
+    }
+    trips->currentBarrioIdx++;
+}
+ADTERRCODE getBarrioData(tripsADT trips, int hora, double * propinas, double *peajes, double *extra, int *nA){
+    if(trips == NULL || trips->barrios_arr == NULL || trips->barrios_arr[trips->currentBarrioIdx]->datos_horas_arr == NULL) {
+        return ADT_ERR_INVALID_AREA; 
+    }
+    struct datos_hora * hourData = trips->barrios_arr[trips->currentBarrioIdx]->datos_horas_arr[hora];
+    if (hourData == NULL) {
+        *nA = 1;
+        *propinas = 0;
+        *extra = 0;
+        *peajes = 0;
+        return ADT_ERR_PASS; 
+    }
+    double cant_prop = hourData->cant_viajes_propinas;
+    double cant_extra = hourData->cant_viajes_cargos_extra;
+    double cant_peajes = hourData->cant_viajes_peajes;
+    if(cant_prop==0 && cant_extra==0 && cant_peajes==0){
+        *nA = 1;
+    }
+    *propinas = (cant_prop>0) ? (floor(hourData->monto_total_propinas/cant_prop)) : 0;
+    *extra = (cant_extra>0) ? (floor(hourData->monto_total_cargos_extra/cant_extra)):0;
+    *peajes = (cant_peajes>0) ? (floor(hourData->monto_total_peajes/cant_peajes)):0;  
+    return ADT_OK;  
+}
+
+ADTERRCODE getPagosData(tripsADT trips, int metodo, double * porcentaje, char * payment_type){
+    if(trips->arr_pagos == NULL){
+        return ADT_ERR_INVALID_AREA;
+    }
+    if(metodo < 0 || metodo >= PAYMENT_COUNT){
+        return ADT_PAGOS_OUT_OF_IDX;
+    }
+    if (trips->arr_pagos == NULL || trips->arr_pagos[metodo] == NULL) {
+        return ADT_ERR_NO_PAY; // no hay datos estructurados para ese método
+    }
+    *porcentaje = trips->arr_pagos[metodo]->porcentaje;
+    strcpy(payment_type,trips->arr_pagos[metodo]->name);
+    return ADT_OK;
 }
 
 void static freeZonaFin(zona_inicio * zonaInicio) {
@@ -626,6 +843,15 @@ static void freeBorough(tripsADT tripsadt){
     free(tripsadt->barrio_arr);
 }
 void freeTripsADT(tripsADT tripsadt){
+    if (tripsadt == NULL) return;
+    
+    // Liberamos las estructuras de datos de pago individuales
+    for (int i = 0; i < PAYMENT_COUNT; i++) {
+        if (tripsadt->arr_pagos[i] != NULL) {
+            free(tripsadt->arr_pagos[i]); 
+            // NOTA: No liberamos ->name porque son literales asignados directamente
+        }
+    }
     freeZone(tripsadt);
     free(tripsadt);
 }

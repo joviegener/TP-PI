@@ -26,3 +26,4 @@ int cmpZonaFinNombreBsearch(const void * elemento, const char * targetName);
 // Para ordenar por orden alfabetico los barrios y para binary search
 int cmpBarrioNombreBsearch(const void * elemento, const char * targetName);
 
+int compare_pagos(const void * a, const void * b);
