@@ -5,8 +5,8 @@
 #include "readcsv.h"
 #include "tripsadt.h"
 
-#define MAX_POR_LINEA 256 // versi lo agrandamos
-#define DELIM ";"
+#define MAX_POR_LINEA 256
+#define DELIM ";\n"
 
 
 static void
@@ -21,14 +21,14 @@ parsearLinea(char * row, char * columnas[], int max_columnas) {
 
 
 static void
-obtenerTiempo(char * columnas[], t_fecha * fecha, t_horario * horario) {
+obtenerTiempo(char * columnas[], fecha * fecha, hora * horario) {
     fecha->dia = atoi(columnas[PDAY]);
     fecha->mes = atoi(columnas[PMONTH]);
     fecha->anio = atoi(columnas[PYEAR]);
 
     horario->hora = atoi(columnas[PHOUR]);
-    horario->minuto = atoi(columnas[PMIN]);
-    horario->segundo = OBTENER_SEGUNDOS(columnas);
+    horario->minutos = atoi(columnas[PMIN]);
+    horario->segundos = OBTENER_SEGUNDOS(columnas);
 }
  
 
@@ -42,7 +42,6 @@ readLoadZones(char * filename, tripsADT adt) {
     }
 
     char row[MAX_POR_LINEA];
-    // VALE LA PENA VERIFICAR SI ES VACIO? SI NO, SOLO SALTEO LA CABECERA. VER
     fgets(row, MAX_POR_LINEA, fileCsv); // se ignora la cabecera
 
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
@@ -55,7 +54,6 @@ readLoadZones(char * filename, tripsADT adt) {
         char * zona = columnas[ZONE];
         char * barrio = columnas[BOROUGH];
 
-        // VER LO DE LA VALIDACION DE ERRORES POR MEMORIA!!!!
         addZone(adt, id, zona, barrio);
     }
 
@@ -76,15 +74,16 @@ readLoadTrips(char * filename, tripsADT adt) {
     char row[MAX_POR_LINEA];
     fgets(row, MAX_POR_LINEA, fileCsv); // Se saltea la linea de cabecera
 
+    // Se prepara por unica vez un struct para pasarle la informacion al tad. Se ira sobreescribiendo
+    fecha fecha;
+    hora horario;
+
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_TRIPS];
         
         parsearLinea(row, columnas, MAX_COLS_TRIPS);
 
         // Se preparan los datos. Las macros son usadas en casos donde haya que normalizar
-        t_fecha fecha;
-        t_horario horario;
-        
         obtenerTiempo(columnas, &fecha, &horario);
 
         int dur_min = atoi(columnas[DUR_MIN]);
@@ -102,7 +101,8 @@ readLoadTrips(char * filename, tripsADT adt) {
         double total_amount = atof(columnas[TOTAL]);
 
         // Se pasa la informacion al adt. NOSOTROS: VER LA VALIDACION DE ERROR
-        registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
+        VALERRCODES err;
+        err = registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
     }
 
     fclose(fileCsv);

@@ -2,17 +2,22 @@
 #include <stdlib.h>
 #include "validate.h" 
 
-static ERRCODES convert_str(char * year_str, char ** endp, long * year_number);
+static VALERRCODES convert_str(char * year_str, char ** endp, long * year_number);
 
-ERRCODES validate_args_ammount(int argc){
+static VALERRCODES validate_args_ammount(int argc);
+
+static VALERRCODES validate_csv_path(char * path);
+
+VALERRCODES
+validate_args_ammount(int argc){
     if(argc > MAX_ARGS || argc < MIN_ARGS){
         return INCORRECT_AMMOUNT;
     }
     return OK;
 }
 
-ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num){
-
+VALERRCODES
+validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num){
     //si es solo from_year y to_year es NULL, solo verifico que from_year sea valido
     char * endp;
 
@@ -35,7 +40,7 @@ ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, 
     //el from_year ya lo converti, convierto el to_year y los comapro
     if(argc == MAX_ARGS){
         if(convert_str(argv[TO_YEAR], &endp, to_year_num) == OK){
-            if(*from_year_num < *to_year_num){
+            if(*from_year_num <= *to_year_num){
                 return OK;
             }
         }
@@ -43,9 +48,10 @@ ERRCODES validate_year_gap(int argc, char * argv[], signed long *from_year_num, 
     }
 
     return OK;
-
 }
-static ERRCODES convert_str(char * year_str, char ** endp, long * year_number){
+
+static VALERRCODES
+convert_str(char * year_str, char ** endp, long * year_number){
  
     *year_number = strtol(year_str, endp, BASE);
     if(*(*endp) != '\0'){
@@ -55,7 +61,8 @@ static ERRCODES convert_str(char * year_str, char ** endp, long * year_number){
 
 }
  
-ERRCODES validate_csv_path(char * path){
+VALERRCODES
+validate_csv_path(char * path){
 
     size_t path_len = strlen(path);
 
@@ -72,4 +79,35 @@ ERRCODES validate_csv_path(char * path){
     }
     return NOT_CSV; //si strstr devuelve null es porque no encontro el patron CSV_FILETYPE
 
+}
+
+// Habria que agregar mas case para el resto de errores que pueda transmitir el back
+int
+validateLoadError(VALERRCODES err) {
+    int hubo_error = 1;
+    switch (err) {
+    case COULD_NOT_OPEN:
+        printf("Error %d: No se pudo abrir el archivo\n", err);
+        break;
+    case OK:
+        hubo_error = 0;
+    default:
+        break;
+    }
+
+    return hubo_error;
+}
+
+int
+validateArgs(int argc, char * argv[]) {
+    VALERRCODES err;
+    if((err = validate_args_ammount(argc)) != OK){
+        printf("ERROR %d: Cantidad de argumentos invalida\n", err);
+    } else if((err = validate_csv_path(argv[TRIP_PATH])) != OK){
+        printf("ERROR %d: El path de viajes no es valido\n", err);
+    } else if((err = validate_csv_path(argv[ZONES_PATH])) != OK){
+        printf("Error %d: El path de zonas no es valido\n", err);
+    }
+
+    return err;
 }
