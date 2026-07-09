@@ -43,6 +43,7 @@ readLoadZones(char * filename, tripsADT adt) {
 
     char row[MAX_POR_LINEA];
     fgets(row, MAX_POR_LINEA, fileCsv); // se ignora la cabecera
+    VALERRCODES err;
 
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_ZONES];
@@ -54,7 +55,11 @@ readLoadZones(char * filename, tripsADT adt) {
         char * zona = columnas[ZONE];
         char * barrio = columnas[BOROUGH];
 
-        addZone(adt, id, zona, barrio);
+        err = addZone(adt, id, zona, barrio);
+        if (err == ADT_ERR_MEM) {
+            fclose(fileCsv);
+            return BACKEND_OUT_OF_MEMORY;
+        }
     }
 
     fclose(fileCsv);
@@ -77,6 +82,7 @@ readLoadTrips(char * filename, tripsADT adt) {
     // Se prepara por unica vez un struct para pasarle la informacion al tad. Se ira sobreescribiendo
     fecha fecha;
     hora horario;
+    VALERRCODES err;
 
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_TRIPS];
@@ -101,8 +107,11 @@ readLoadTrips(char * filename, tripsADT adt) {
         double total_amount = atof(columnas[TOTAL]);
 
         // Se pasa la informacion al adt. NOSOTROS: VER LA VALIDACION DE ERROR
-        VALERRCODES err;
         err = registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
+        if (err == ADT_ERR_MEM) {
+            fclose(fileCsv);
+            return BACKEND_OUT_OF_MEMORY;
+        }
     }
 
     fclose(fileCsv);

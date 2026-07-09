@@ -3,16 +3,14 @@
 #include "validate.h"
 #include "tripsadt.h"  
 #include "readcsv.h" 
-
-#define ARG_ARCH_TRIP 1
-#define ARG_ARCH_ZONE 2
+#include "generatecsv.h"
 
 //Usar la flag -I en gcc para indicar en que path estan los archivos a incluir
 
 int main(int argc, char * argv[]){
     // Validaciones de argumentos
     VALERRCODES err;
-    if ((err = validateArgs(argc, argv)) != OK) {
+    if ((err = validate_args_errors(argc, argv)) != OK) {
         return err;
     }
 
@@ -24,36 +22,35 @@ int main(int argc, char * argv[]){
     }
     
     // Una vez que se asegura que no hay errores con los parametros, se crea el tad
-    tripsADT adt = newtripsADT();
+    tripsADT adt = newtripsADT(from_year_num, to_year_num);
+    if (adt == NULL) {
+        printf("Error %d: El backend no tiene espacio suficiente para almacenar la informacion\n", BACKEND_OUT_OF_MEMORY);
+        return BACKEND_OUT_OF_MEMORY;
+    }
 
-    err = readLoadZones(argv[ARG_ARCH_ZONE], adt);
+    err = readLoadZones(argv[ZONES_PATH], adt);
     // Validacion de errores. Se corta la ejecucion si no tiene sentido continuar. VER DE AGREGAR LOS DEL BACK TB
-    if (validateLoadError(err)) {
+    if (validate_load_errors(err)) {
         freeTripsADT(adt);
         return err;
     }
     
-    // ACA IRIA LA FUNCION QUE CHEQUEA SI VINO VACIO ZONAS O ALGO ASI SI ES QUE VA
-    
+    // Si ya se sabe que no hay zonas, no habra viajes validos, asi que se evita leer ese archivo
     if (addedZones(adt) > 0) {
-        //aca iria las lineas 45-50
+        err = readLoadTrips(argv[TRIPS_PATH], adt);
+        // VALIDACION DE ERRORES
+        if (validate_load_errors(err)) {
+            freeTripsADT(adt);
+            return err;
+        }
     }
-    /*
-    Y luego, el archivo de trips solo se levantaria si hay_zonas es verdadero. Si no, directo llamo a las queries
-    */
-
-    err = readLoadTrips(argv[ARG_ARCH_TRIP], adt);
-    // VALIDACION DE ERRORES
-    if (validateLoadError(err)) {
-        freeTripsADT(adt);
-        return err;
-    }
-
 
     //llamado a las queries
     /*
     llamar secuencialmente a queries 1,2,3,4 del tad. Las queries ya crean los archivos de salida
     */
+    get_queries(adt);
+    // Validar errores!!!!
 
     freeTripsADT(adt);
 

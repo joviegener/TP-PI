@@ -24,7 +24,7 @@ Constantes simbolicas relacionadas con argumentos
 #define NO_YEAR_CODE -1
 
 //indice de cada argumento en argv[]
-typedef enum {FILE_NAME = 0, TRIP_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;
+typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;
 
 #define CSV_FILETYPE ".csv"
 #define CSV_FILETYPE_LEN 4
