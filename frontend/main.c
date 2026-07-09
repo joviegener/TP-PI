@@ -5,6 +5,7 @@
 #include "readcsv.h" 
 #include "generatecsv.h"
 
+
 //Usar la flag -I en gcc para indicar en que path estan los archivos a incluir
 
 int main(int argc, char * argv[]){
@@ -24,7 +25,7 @@ int main(int argc, char * argv[]){
     // Una vez que se asegura que no hay errores con los parametros, se crea el tad
     tripsADT adt = newtripsADT(from_year_num, to_year_num);
     if (adt == NULL) {
-        printf("Error %d: El backend no tiene espacio suficiente para almacenar la informacion\n", BACKEND_OUT_OF_MEMORY);
+        printf(MENSAJE_FALTA_ESPACIO, BACKEND_OUT_OF_MEMORY);
         return BACKEND_OUT_OF_MEMORY;
     }
 
@@ -45,10 +46,7 @@ int main(int argc, char * argv[]){
         }
     }
 
-    //llamado a las queries
-    /*
-    llamar secuencialmente a queries 1,2,3,4 del tad. Las queries ya crean los archivos de salida
-    */
+    // llamado a las queries
     get_queries(adt);
     // Validar errores!!!!
 

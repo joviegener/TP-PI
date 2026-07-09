@@ -106,7 +106,7 @@ validate_load_errors(VALERRCODES err) {
         printf("Error %d: No se pudo abrir el archivo\n", err);
         break;
     case BACKEND_OUT_OF_MEMORY:
-        printf("Error %d: El backend no tiene espacio suficiente para almacenar la informacion\n", err);
+        printf(MENSAJE_FALTA_ESPACIO, err);
         break;
     case OK:
         hubo_error = 0;

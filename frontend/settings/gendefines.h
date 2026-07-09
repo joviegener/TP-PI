@@ -26,6 +26,8 @@ Constantes simbolicas relacionadas con argumentos
 //indice de cada argumento en argv[]
 typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;
 
+#define MENSAJE_FALTA_ESPACIO  "Error %d: El backend no tiene espacio suficiente para almacenar la informacion\n"
+
 #define CSV_FILETYPE ".csv"
 #define CSV_FILETYPE_LEN 4
 
