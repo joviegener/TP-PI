@@ -68,9 +68,9 @@ ADTERRCODE registerTripData(
     size_t to_year
 )
 
+size_t addedZones(tripsADT adt);
 /*
 liberan los recursos del array de zonas y barrio
 */
-void freeZone(tripsADT tripsadt);
 void freeTripsADT(tripsADT tripsadt);
 #endif

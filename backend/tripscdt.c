@@ -581,6 +581,9 @@ ADTERRCODE registerTripData(
     }
     return ADT_OK;
 }
+size_t addedZones(tripsADT adt){
+    return adt->zone_ammount;
+}
 
 void static freeZonaFin(zona_inicio * zonaInicio) {
     if (zonaInicio->arr_zonas_fin == NULL) return;
@@ -590,7 +593,7 @@ void static freeZonaFin(zona_inicio * zonaInicio) {
     }
     free(zonaInicio->arr_zonas_fin);
 }
-void freeZone(tripsADT tripsadt) {
+static void freeZone(tripsADT tripsadt) {
     for (int i = 0; i < tripsadt->zone_ammount; i++) {
         // arr_zonas_inicio[i] es un PUNTERO, usamos ->
         free(tripsadt->arr_zonas_inicio[i]->name);
@@ -623,5 +626,6 @@ static void freeBorough(tripsADT tripsadt){
     free(tripsadt->barrio_arr);
 }
 void freeTripsADT(tripsADT tripsadt){
+    freeZone(tripsadt);
     free(tripsadt);
 }

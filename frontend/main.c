@@ -34,11 +34,11 @@ int main(int argc, char * argv[]){
     }
     
     // ACA IRIA LA FUNCION QUE CHEQUEA SI VINO VACIO ZONAS O ALGO ASI SI ES QUE VA
-    /*
+    
     if (addedZones(adt) > 0) {
-        aca iria las lineas 45-50
+        //aca iria las lineas 45-50
     }
-
+    /*
     Y luego, el archivo de trips solo se levantaria si hay_zonas es verdadero. Si no, directo llamo a las queries
     */
 
