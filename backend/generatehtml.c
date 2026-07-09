@@ -80,7 +80,7 @@ static int hasNext_barrioLocal(tripsADT trips) {
 }
 
 static void next_barrioLocal(tripsADT trips) {
-    if (trips == NULL || !hasNext_barrio(trips)) {
+    if (trips == NULL || !hasNext_barrioLocal(trips)) {
         return;
     }
     trips->currentBarrioIdx++;
@@ -128,21 +128,21 @@ static VALERRCODES createQ1HTML(tripsADT trips, const char * file_name) {
         return BACKEND_OUT_OF_MEMORY;
     }
 
-    char zonaInicial[MAX_LENGHT_ZONE];
-    char zonaFinal[MAX_LENGHT_ZONE];
+    char zonaInicial[MAX_LENGTH_ZONE];
+    char zonaFinal[MAX_LENGTH_ZONE];
     int cantidad_viajes;
 
     toBegin_zonaInicialLocal(trips);
     while(hasNext_zonaInicialLocal(trips)) {
-        current_zonaInicialLocal(trips, zona_inicial);
+        current_zonaInicialLocal(trips, zonaInicial);
         toBegin_zonaFinalLocal(trips);
 
         while(hasNext_zonaFinLocal(trips)) {
-            next_zonaFinLocal(trips, zona_final, &cantidad_viajes);
+            next_zonaFinLocal(trips, zonaInicial, &cantidad_viajes);
             if (cantidad_viajes > 0) {
                 char strTotal[24];
                 sprintf(strTotal, "%d", cantidad_viajes);
-                addHTMLRow(table, zona_inicial, zona_final, strTotal);
+                addHTMLRow(table, zonaInicial, zonaFinal, strTotal);
             }
         }
         next_zonaInicialLocal(trips);
@@ -225,7 +225,7 @@ static VALERRCODES createQ3HTML(tripsADT trips, const char * file_name) {
                 }
             }
         }
-        next_barrioLocal(trips;)
+        next_barrioLocal(trips);
     }
 
     closeHTMLTable(table);
