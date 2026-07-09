@@ -23,6 +23,7 @@ validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed lo
 
     //tengo mas de 3 args, puedo tene 4 (from_year) o 5 (from_year y to_year)
     if(convert_str(argv[FROM_YEAR], &endp, from_year_num) != OK || *from_year_num < 0){
+        print_error(INVALID_YEAR);
         return INVALID_YEAR;
     }
 
@@ -40,6 +41,7 @@ validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed lo
                 return OK;
             }
         }
+        print_error(INVALID_YEAR);
         return INVALID_YEAR;
     }
 
@@ -83,37 +85,52 @@ validate_csv_path(char * path){
     return NOT_CSV; //si strstr devuelve null es porque no encontro el patron CSV_FILETYPE
 }
 
-int
+VALERRCODES
 validate_args_errors(int argc, char * argv[]) {
     VALERRCODES err;
     if((err = validate_args_amount(argc)) != OK){
-        printf("ERROR %d: Cantidad de argumentos invalida\n", err);
-    } else if((err = validate_csv_path(argv[TRIPS_PATH])) != OK){
-        printf("ERROR %d: El path de viajes no es valido\n", err);
-    } else if((err = validate_csv_path(argv[ZONES_PATH])) != OK){
-        printf("Error %d: El path de zonas no es valido\n", err);
+        print_error(err);
+    }else if((err = validate_csv_path(argv[TRIPS_PATH])) != OK){
+        print_error(err);
+    }else if((err = validate_csv_path(argv[ZONES_PATH])) != OK){
+        print_error(err);
     }
 
     return err;
 }
 
-// Habria que agregar mas case para el resto de errores que pueda transmitir el back
-int
-validate_load_errors(VALERRCODES err) {
-    int hubo_error = 1;
+
+VALERRCODES
+validate_load_gen_errors(VALERRCODES err) {
+    if (err) {
+        print_error(err);
+    }
+    return err;
+}
+
+
+void
+print_error(VALERRCODES err) {
     switch (err) {
+    case INCORRECT_AMOUNT:
+        printf("ERROR %d: Cantidad de argumentos invalida\n", err);
+        break;
+    case NOT_CSV:
+        printf("Error %d: No se enviaron dos csv validos\n", err);
+        break;
+    case INVALID_YEAR:
+        printf("ERROR %d: Rango de anios invalido\n", err);
+        break;
+    case INVALID_RANGE:
+        printf("ERROR %d: Se envio un anio invalido\n", err);
+        break;
     case COULD_NOT_OPEN:
-        printf("Error %d: No se pudo abrir el archivo\n", err);
+        printf("Error %d: No se pudo abrir un archivo\n", err);
         break;
     case BACKEND_OUT_OF_MEMORY:
-        printf(MENSAJE_FALTA_ESPACIO, err);
-        break;
-    case OK:
-        hubo_error = 0;
+        printf("Error %d: El backend no tiene espacio suficiente para almacenar la informacion\n", err);
         break;
     default:
         break;
     }
-
-    return hubo_error;
 }

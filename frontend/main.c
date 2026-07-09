@@ -18,20 +18,19 @@ int main(int argc, char * argv[]){
     signed long from_year_num;
     signed long to_year_num;
     if ((err = validate_year_gap(argc, argv, &from_year_num, &to_year_num)) != OK) {
-        printf("ERROR %d: Anios o rango de anios invalido\n", err);
         return err;
     }
     
     // Una vez que se asegura que no hay errores con los parametros, se crea el tad
     tripsADT adt = newtripsADT(from_year_num, to_year_num);
     if (adt == NULL) {
-        printf(MENSAJE_FALTA_ESPACIO, BACKEND_OUT_OF_MEMORY);
+        print_error(BACKEND_OUT_OF_MEMORY);
         return BACKEND_OUT_OF_MEMORY;
     }
 
     err = readLoadZones(argv[ZONES_PATH], adt);
     // Validacion de errores. Se corta la ejecucion si no tiene sentido continuar. VER DE AGREGAR LOS DEL BACK TB
-    if (validate_load_errors(err)) {
+    if (validate_load_gen_errors(err)) {
         freeTripsADT(adt);
         return err;
     }
@@ -40,15 +39,18 @@ int main(int argc, char * argv[]){
     if (addedZones(adt) > 0) {
         err = readLoadTrips(argv[TRIPS_PATH], adt);
         // VALIDACION DE ERRORES
-        if (validate_load_errors(err)) {
+        if (validate_load_gen_errors(err)) {
             freeTripsADT(adt);
             return err;
         }
     }
 
-    // llamado a las queries
-    get_queries(adt);
-    // Validar errores!!!!
+    // Llamado a las queries
+    err = get_queries(adt);
+    if(validate_load_gen_errors(err)) {
+        freeTripsADT(adt);
+        return err;
+    }
 
     freeTripsADT(adt);
 

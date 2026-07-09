@@ -56,9 +56,9 @@ readLoadZones(char * filename, tripsADT adt) {
         char * barrio = columnas[BOROUGH];
 
         err = addZone(adt, id, zona, barrio);
-        if (err == ADT_ERR_MEM) {
+        if (err != OK) {
             fclose(fileCsv);
-            return BACKEND_OUT_OF_MEMORY;
+            return err;
         }
     }
 
@@ -108,9 +108,9 @@ readLoadTrips(char * filename, tripsADT adt) {
 
         // Se pasa la informacion al adt. NOSOTROS: VER LA VALIDACION DE ERROR
         err = registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
-        if (err == ADT_ERR_MEM) {
+        if (err != OK) {
             fclose(fileCsv);
-            return BACKEND_OUT_OF_MEMORY;
+            return err;
         }
     }
 
