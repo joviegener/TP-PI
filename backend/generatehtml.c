@@ -33,9 +33,10 @@ static int hasNext_zonaInicialLocal(tripsADT trips) {
 
 // Pasa al siguiente elemento
 static void next_zonaInicialLocal(tripsADT trips) {
-    if (trips->currentZoneIdx < trips->zone_ammount) {
-        trips->currentZoneIdx++;
+    if (trips == NULL || !hasNext_zonaInicialLocal(trips)) {
+        return;
     }
+    trips->currentZoneIdx++;
 }
 
 static void toBegin_zonaFinalLocal(tripsADT trips) {
@@ -49,8 +50,9 @@ static int hasNext_zonaFinLocal(tripsADT trips) {
 }
 
 static void next_zonaFinLocal(tripsADT trips, char * zona_final, int * cantidad_viajes) {
-    if (trips == NULL) return;
-    
+    if (trips == NULL) {
+        return;
+    }
     size_t currentI = trips->currentZoneIdx;
     size_t currentF = trips->currentZoneFinIdx;
     
