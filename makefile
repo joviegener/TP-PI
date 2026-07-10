@@ -9,8 +9,7 @@ INCLUDES = -I./frontend -I./frontend/validate -I./backend -I./frontend/settings 
 
 # Archivos fuente actuales
 # (Cuando agregues archivos al backend, deberás sumarlos aquí)
-SOURCES = frontend/main.c frontend/validate/validate.c  backend/tripscdt.c frontend/readcsv.c extra/ctablelib/htmlTable.c frontend/generate.c frontend/generate.h
-
+SOURCES = frontend/main.c frontend/validate/validate.c backend/tripsadt.c frontend/readcsv.c extra/ctablelib/htmlTable.c frontend/generate.c
 # Regla principal: genera ambos ejecutables pedidos
 all: taxiNYC taxiCHI
 
