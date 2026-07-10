@@ -728,7 +728,7 @@ ADTERRCODE getLongestZonaFin(tripsADT trips, char * name, int *distance, fecha *
     if (zona_actual_longest == NULL) {
         return ADT_ERR_NO_LONGEST;   // o un código nuevo tipo ADT_NO_LONGEST
     }
-    *distance = zona_actual_longest->dist; //luego en el print redondeo a dos
+    *distance = (int)(zona_actual_longest->dist * 100);
     *date = zona_actual_longest->fecha_i;
     *tiempo = zona_actual_longest->hora_i;
     strcpy(name, zona_actual_longest->name);
@@ -783,9 +783,9 @@ ADTERRCODE getBarrioData(tripsADT trips, int hora, long int * propinas, long int
     if(cant_prop==0 && cant_extra==0 && cant_peajes==0){
         *nA = 1;
     }
-    *propinas = (cant_prop>0) ? (hourData->monto_total_propinas/cant_prop) : 0;
-    *extra = (cant_extra>0) ? (hourData->monto_total_cargos_extra/cant_extra):0;
-    *peajes = (cant_peajes>0) ? (hourData->monto_total_peajes/cant_peajes):0;  
+    *propinas = (cant_prop>0)   ? (long)((hourData->monto_total_propinas   / cant_prop)   * 100) : 0;
+    *extra    = (cant_extra>0)  ? (long)((hourData->monto_total_cargos_extra/ cant_extra) * 100) : 0;
+    *peajes   = (cant_peajes>0) ? (long)((hourData->monto_total_peajes     / cant_peajes) * 100) : 0;
     return ADT_OK;  
 }
 
