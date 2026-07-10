@@ -1,4 +1,4 @@
-# Variables de compilación exigidas por la consigna
+# Variables de compilacion exigidas por la consigna
 CC = gcc
 CFLAGS = -pedantic -std=c23 -Wall -Wextra -fsanitize=address -g
 
@@ -8,9 +8,8 @@ CFLAGS = -pedantic -std=c23 -Wall -Wextra -fsanitize=address -g
 INCLUDES = -I./frontend -I./frontend/validate -I./backend -I./frontend/settings -I./extra/ctablelib
 
 # Archivos fuente actuales
-# (Cuando agregues archivos al backend, deberás sumarlos aquí)
 SOURCES = frontend/main.c frontend/validate/validate.c backend/tripsadt.c frontend/readcsv.c extra/ctablelib/htmlTable.c frontend/generate.c
-# Regla principal: genera ambos ejecutables pedidos
+# Genera ambos ejecutables pedidos
 all: taxiNYC taxiCHI
 
 # Genera el ejecutable para Nueva York
@@ -21,6 +20,6 @@ taxiNYC: $(SOURCES)
 taxiCHI: $(SOURCES)
 	$(CC) $(CFLAGS) $(INCLUDES) -DCHI $(SOURCES) -o taxiCHI
 
-# Regla para limpiar los ejecutables
+# Para limpiar los ejecutables
 clean:
 	rm -f taxiNYC taxiCHI

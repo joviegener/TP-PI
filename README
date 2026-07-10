@@ -1,70 +1,60 @@
-# Trabajo Práctico Programación Imperativa 
-Procesamiento de viajes en taxi de Nueva York y Chicago a partir de datos
-reales en formato CSV. El programa lee los viajes y las zonas de una ciudad,
-resuelve un conjunto de consultas (queries) y exporta los resultados en
-archivos CSV y HTML.
+# Trabajo Practico Programacion Imperativa 
 
-El diseño separa el front-end (lectura, validación y escritura de datos) del
-back-end (almacenamiento y procesamiento mediante un TAD), de modo que el
-back-end no conoce el origen, el formato ni la ciudad de los datos.
-
-## Estructura del proyecto
+## Archivos fuente
 
 ### backend/
+Subdirectorio para el almacenamiento y procesamiento de los datos.
 
-Almacenamiento y procesamiento de los datos. No depende del formato de los
-archivos ni de la ciudad.
-
-- tripsadt.h: interfaz del TAD. Declara las funciones para crear el TAD,
-  agregar zonas y viajes, resolver las queries y liberar la memoria, junto con
-  la documentación de cada función y sus parámetros.
-- tripsadt.c: implementación del TAD.
+- tripsadt.h: interfaz de un TAD que permite el manejo de zonas y viajes. Declara
+  las funciones para crear el TAD, agregar zonas y viajes, resolver las queries y 
+  liberar la memoria, junto con la documentación de cada función y sus parámetros.
+- tripsadt.c: implementacion del TAD.
 
 ### frontend/
-
-Lectura y preparación de los datos de entrada, validación de parámetros y
+Lectura y preparacion de los datos de entrada, validaciones y
 generación de los archivos de salida.
 
 - main.c: punto de entrada del programa. Valida los argumentos recibidos por
-  línea de comandos, dispara la lectura de los archivos de zonas y de viajes,
-  invoca la resolución de las queries y genera los archivos de salida CSV y
-  HTML. Cada ejecutable procesa una única ciudad (NYC o CHI), seleccionada en
-  tiempo de compilación.
-- readcsv.h / readcsv.c: apertura, lectura y parseo de los archivos CSV de
-  zonas y de viajes. Aquí se resuelven las diferencias entre ciudades (orden y
+  linea de comandos, dispara la lectura de los archivos de zonas y de viajes,
+  invoca la resolucion de las queries y genera los archivos de salida csv y
+  html. Cada ejecutable procesa una unica ciudad (NYC o CHI), seleccionada en
+  tiempo de compilacion.
+- readcsv.h: incluye declaraciones de funciones de lectura de archivos y datos 
+  necesarios para  el funcionamiento de readcsv.c
+- readcsv.c: permite la apertura, lectura y parseo de los archivos csv de
+  zonas y de viajes. Aca se resuelven las diferencias entre ciudades (orden y
   formato de columnas, unidades de distancia) antes de entregar los datos ya
   normalizados al back-end.
-- generate.h / generate.c: recolección de los resultados de cada query y
-  exportación a los archivos CSV y HTML con los nombres pedidos por la consigna.
+- generate.h: incluye declaraciones de funciones para generar archivos de salida
+  csv y html, y los datos necesarios para el generate.c
+  generate.c: recolecta los resultados de cada query y genera los archivos csv
+  y html con los nombres pedidos por la consigna.
 
 #### frontend/validate/
+Validacion de errores tanto del frontend como el backend.
 
-- validate.h / validate.c: validación de los parámetros recibidos por línea
-  de comandos (paths, rango de años) y verificación de punteros al TAD.
+- validate.h: incluye las declaraciones de las funciones para validar datos y la
+  informacion necesaria para validate.c
+- validate.c: valida los parámetros recibidos por linea
+  de comandos (paths, rango de años) y verificacion de errores del TAD.
 
 #### frontend/settings/
+Incluye informacion usada por todo el frontend
 
-- gendefines.h: constantes simbólicas utilizadas por el proyecto.
-- valerrorcodes.h: códigos de error que pueden retornarse.
+- gendefines.h: constantes simbolicas utilizadas por el proyecto.
+- valerrorcodes.h: codigos de error que pueden retornarse.
 
 ### extra/ctablelib/
-
-Librería CTable provista por la Cátedra para generar los archivos HTML de
-salida. NO debe modificarse.
+Libreria CTable provista por la Catedra para generar los archivos html de
+salida. No se puede modificar.
 
 - htmlTable.h / htmlTable.c: implementación de la librería.
 - main.c: ejemplo de uso provisto con la librería.
 
-### Otros archivos
 
-- makefile: genera los ejecutables taxiNYC y taxiCHI.
-- .gitignore: excluye del repositorio los ejecutables y los archivos CSV de
-  datasets.
-- README: este archivo.
+## Compilacion
 
-## Compilación
-
-Desde el directorio raíz del proyecto:
+Desde el directorio raiz del proyecto:
 
     make
 
@@ -73,27 +63,29 @@ Genera los dos ejecutables pedidos: taxiNYC (Nueva York) y taxiCHI
 
     make clean
 
-## Ejecución
 
-Cada ejecutable recibe por línea de comandos, en este orden:
+## Ejecucion
 
-1. Path del archivo de viajes en taxi.
-2. Path del archivo de zonas.
-3. (Opcional) Año inicial del rango a considerar.
-4. (Opcional) Año final del rango a considerar.
+Cada ejecutable recibe por linea de comandos, en este orden:
+1. Path del archivo de viajes en taxi
+2. Path del archivo de zonas
+3. Año inicial del rango a considerar
+4. Año final del rango a considerar
 
-Los parámetros de año acotan los viajes que se procesan según su fecha de
-inicio. Si se omiten, se consideran todos los viajes.
+Los parametros de año acotan los viajes que se procesan segun su fecha de
+inicio para la query 4. Si se omite el final, se consideraran los viajes 
+desde el año de inicio en adelante. Si se omiten ambos, se consideran 
+todos los viajes.
 
-Nueva York:
+Para Nueva York:
 
     ./taxiNYC tripsNYC.csv zonesNYC.csv
 
-Chicago:
+Para Chicago:
 
     ./taxiCHI tripsCHI.csv zonesCHI.csv
 
-Sólo los viajes desde un año en adelante:
+Solo los viajes desde un año en adelante:
 
     ./taxiNYC tripsNYC.csv zonesNYC.csv 2001
 
@@ -102,7 +94,8 @@ Viajes entre dos años, ambos inclusive:
     ./taxiNYC tripsNYC.csv zonesNYC.csv 2004 2010
 
 Los resultados se generan como queryN.csv y queryN.html en el mismo
-directorio que el ejecutable.
+directorio que el ejecutable, siendo N el numero de query.
+
 
 ## Autores
 
