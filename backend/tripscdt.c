@@ -640,9 +640,6 @@ ADTERRCODE registerTripData(
     }
     return ADT_OK;
 }
-size_t addedZones(tripsADT adt){
-    return adt->zone_ammount;
-}
 
 void toBegin_zonaInicial(tripsADT tripsadt){
     if(tripsadt == NULL){
