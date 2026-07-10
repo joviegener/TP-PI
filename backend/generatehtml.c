@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+#include "../backend/tripsadt.h"
 #include "../frontend/settings/valerrorcodes.h"
 #include "../frontend/settings/gendefines.h"
 #include "../extra/ctablelib/htmlTable.h"
@@ -140,7 +142,7 @@ static VALERRCODES createQ1HTML(tripsADT trips, const char * file_name) {
         toBegin_zonaFinalLocal(trips);
 
         while(hasNext_zonaFinLocal(trips)) {
-            next_zonaFinLocal(trips, zonaInicial, &cantidad_viajes);
+            next_zonaFinLocal(trips, zonaFinal, &cantidad_viajes);
             if (cantidad_viajes > 0) {
                 char strTotal[24];
                 sprintf(strTotal, "%d", cantidad_viajes);
