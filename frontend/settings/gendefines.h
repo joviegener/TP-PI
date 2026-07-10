@@ -1,17 +1,7 @@
-/*
-ESTE ARCHIVO SOLO PERTENECE AL FRONT, LO VAN A USAR:
-    main.c
-    readcsv.c
-    validateargs.c
-    generatecsv.c
-*/
 #ifndef GEN_DEFINES_H
 #define GEN_DEFINES_H
 
-/*
-Constantes simbolicas relacionadas con argumentos
-*/
-
+/*Constantes simbolicas relacionadas con argumentos*/
 #define MAX_ARGS 5
 #define MIN_ARGS 3
 #define BASE 10
@@ -19,12 +9,10 @@ Constantes simbolicas relacionadas con argumentos
 #define NO_YEAR_CODE -1
 #define MAX_LENGTH_AVG 24
 
-//indice de cada argumento en argv[]
+/* indice de cada argumento en argv[] */
 typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;
 
-/* 
-    Macros que tienen que ver con los nombres de los archivos y los nombres que deben tener las columnas
-*/
+/* Macros que tienen que ver con los nombres de los archivos y los nombres que deben tener las columnas */
 #define HEADERQ1    "pickUpZone;dropOffZone;totalTrips\n"
 #define HEADERQ2    "pickUpZone;longestDropOffZone;longestTripDate;longestTripMiles\n"
 #define HEADERQ3    "pickUpBorough;pickUpHour;avgTotalWithTips;avgTotalWithTolls;avgTotalWithExtraCharges\n"
@@ -78,6 +66,8 @@ typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_po
 #define LENGTH_PORCENTAJE 32
 #define DIGITS_FOR_TRUNC 100
 #define HOURS 24
+
+/* Macros que cambian de valor dependiendo de que ciudad que estamos analizando*/
 
 #ifdef NYC
     #define PAYMENT_COUNT 5
