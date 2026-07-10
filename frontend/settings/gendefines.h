@@ -71,7 +71,12 @@ typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_po
 /* Macros para la generacion de archivos */
 #define MAX_LENGTH_PAYMENT 16
 #define MAX_SIZE_EXTRAS 4
-
+#define LENGTH_DATE 64
+#define LENGTH_CUANTITY 16
+#define LENGTH_MILES 24
+#define LENGTH_HOUR 16
+#define LENGTH_PORCENTAJE 32
+#define DIGITS_FOR_TRUNC 100
 #define HOURS 24
 
 #ifdef NYC
