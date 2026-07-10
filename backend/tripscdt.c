@@ -5,9 +5,8 @@
 #include <stdbool.h>
 
 typedef struct barrio * barrioPTR;
-/*
-Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
-*/
+
+/* Constantes simbolicas utilizadas dentro del adt (desconocidas para el front) */
 #define CDT_AMMOUNT 1
 #define ZONE_BLOCK 10
 #define BOROUGH_BLOCK 5
@@ -16,12 +15,13 @@ Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
 #define INVALID_YEAR -1
 
 
-typedef struct datos_de_pago{
+typedef struct datos_de_pago {
     char * name; 
-    int cant_mismo_inicio_fin; //total de viajes que iniciaron y terminaron en la misma zona y que usaron este medio de pago
+    int cant_mismo_inicio_fin;
     int total_viajes; //total de viajes con este medio de pago
     double porcentaje;
 } datos_de_pago;
+
 
 typedef struct datos_hora {
     // Acumuladores (Sumas) de montos totales
@@ -29,54 +29,53 @@ typedef struct datos_hora {
     double monto_total_peajes;        
     double monto_total_cargos_extra;  
 
-    //cantidad de viajes donde hubo propinas, peajes, cargos extra
+    // Cantidad de viajes donde hubo propinas, peajes, cargos extra
     unsigned long cant_viajes_propinas;     
 	unsigned long cant_viajes_peajes;       
     unsigned long cant_viajes_cargos_extra; 
 } datos_hora;
 
-typedef struct barrio{
+
+typedef struct barrio {
 	char * name;
 	datos_hora datos_horas_arr[HOURS]; //como es un vector de horas ( 0 a 23 ) deberia ser fijo, despues lo cambiamos    
-}barrio;
+} barrio;
 
-typedef struct zona_fin{
-	
-	//nombre de la zona de fin
+
+typedef struct zona_fin {
 	char * name;
+    int cant_viajes;    // cantidad de viajes entre la zona de inicio y de fin
+} zona_fin;
 
-    //cantidad de viajes entre zona inicio y zona fin
-    int cant_viajes;
-}zona_fin;
 
-typedef struct longest_zona_fin{
-	
-	//nombre de la zona de fin
+typedef struct longest_zona_fin{ 
 	const char * name;
-	
+
 	//fecha y hora de inicio del viaje de zona_inicio a zona_fin
 	fecha fecha_i;
 	hora hora_i;
+
     size_t duration_minutes;
-	
     double dist; //distancia en millas del viaje
 } longest_zona_fin;
 
-typedef struct zona_inicio{
+
+typedef struct zona_inicio {
 	char * name;
     int id;
+
 	barrioPTR barrio_inicio; //puntero al barrio al que pertenece la zona de inicio
     longest_zona_fin * longest_distance_trip; //puntero al viaje con mayor distancia en millas
 	zona_fin **arr_zonas_fin; 
+
     size_t zona_fin_ammount;
     size_t zona_fin_capacity;
-
     size_t current_ZonaFinalIdx;
 
 } zona_inicio;
 
-typedef struct tripsCDT{
 
+typedef struct tripsCDT{
     zona_inicio **arr_zonas_inicio;
     barrio **barrio_arr;
 
@@ -98,32 +97,33 @@ typedef struct tripsCDT{
     datos_de_pago ** arr_pagos;
     size_t payment_count;
 
-}tripsCDT;
+} tripsCDT;
 
-/**
- * Realiza una búsqueda binaria genérica en un arreglo de punteros.
- * arr -> Arreglo genérico de punteros (void **).
- * ammount -> Cantidad actual de elementos en el arreglo.
- * target -> String a buscar.
- * cmp -> Puntero a la función que compara el elemento con el target.
- * found -> Puntero a bool donde se guardará true si se encontró, o false si no.
- * int -> El índice donde se encuentra el elemento, o el índice exacto donde DEBE insertarse si no existe.
- */
-static size_t binarySearch(void ** arr, size_t ammount, const void * target, int (*cmp)(const void *, const void *), bool * found);
-/**
- * growArray: Agranda un bloque de memoria si la cantidad de elementos alcanzó la capacidad.
- * Retorna ADT_OK si todo salió bien (o si no fue necesario agrandar).
- * Retorna ADT_ERR_MEM si falló el realloc.
- */
-static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize);
+
+
 
 /*
-Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
-alaracion para nosotros: 
-    se agrega un PUNTERO a struct barrio al array de barrios, no el struct 
+    Realiza una búsqueda binaria genérica en un arreglo de punteros.
+    arr -> Arreglo genérico de punteros (void **).
+    ammount -> Cantidad actual de elementos en el arreglo.
+    target -> String a buscar.
+    cmp -> Puntero a la función que compara el elemento con el target.
+    found -> Puntero a bool donde se guardará true si se encontró, o false si no.
+    int -> El índice donde se encuentra el elemento, o el índice exacto donde DEBE insertarse si no existe.
+*/
+static size_t binarySearch(void ** arr, size_t ammount, const void * target, int (*cmp)(const void *, const void *), bool * found);
 
-retorna NULL si hubo algun error de asignacion
 
+/*
+    growArray: Agranda un bloque de memoria si la cantidad de elementos alcanzó la capacidad.
+    Retorna ADT_OK si todo salió bien (o si no fue necesario agrandar).
+    Retorna ADT_ERR_MEM si falló el realloc.
+*/
+static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize);
+
+
+/*
+    Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
     DEVUELVE:
         ->NULL si hubo algun problema reservando memoria
         ->Puntero al barrio que agrego si todo salio bien.
@@ -135,11 +135,12 @@ static void freeBorough(tripsADT tripsadt);
 static ADTERRCODE insertZonaFin(zona_inicio * zona_i_ptr, char * zona_fin_name, size_t insert_idx);
 
 static void cargarDatosLongest(longest_zona_fin * dest, const char * name, const fecha * f, const hora * h, size_t duration, double dist);
+
 static int compararCronologia(const fecha * f1, const hora * h1, const fecha * f2, const hora * h2);
+
 static int getPaymentIndex(const tripsADT tripsadt, const char * payment_type);
 
 static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year);
-
 
 static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year) {
     long from = tripsadt->from_year;
@@ -163,6 +164,10 @@ static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year) {
     // Por seguridad defensiva, si cae en un caso no contemplado (ej: from < 0 y to >= 0)
     return false; 
 }
+
+
+
+
 void calcular_porcentajes(tripsADT tripsadt){
     for(size_t i = 0; i < tripsadt->payment_count; i++){
         if (tripsadt->arr_pagos[i]->total_viajes > 0) {
@@ -173,6 +178,7 @@ void calcular_porcentajes(tripsADT tripsadt){
     }
     qsort(tripsadt->arr_pagos, tripsadt->payment_count, sizeof(*tripsadt->arr_pagos), compare_pagos);
 }
+
 static int getPaymentIndex(const tripsADT tripsadt, const char * payment_type) {
     for (size_t i = 0; i < tripsadt->payment_count; i++) {
         if (strcmp(tripsadt->arr_pagos[i]->name, payment_type) == 0) {
@@ -182,15 +188,15 @@ static int getPaymentIndex(const tripsADT tripsadt, const char * payment_type) {
     return INVALID; // valor no reconocido
 }
 
-/**
- * Realiza una búsqueda binaria genérica en un arreglo de punteros.
- * Si no encuentra el elemento, devuelve el índice exacto donde debería insertarse.
- * * @param arr Arreglo genérico de punteros (void **).
- * @param ammount Cantidad actual de elementos en el arreglo.
- * @param target String (nombre) a buscar.
- * @param cmp Puntero a la función de comparación (el criterio).
- * @param found Puntero a bool que será 'true' si existe, o 'false' si no.
- * @return int El índice del elemento, o el índice de inserción si no existe.
+/*
+    Realiza una búsqueda binaria genérica en un arreglo de punteros.
+    Si no encuentra el elemento, devuelve el índice exacto donde debería insertarse.
+    @param arr Arreglo genérico de punteros (void **).
+    @param ammount Cantidad actual de elementos en el arreglo.
+    @param target String (nombre) a buscar.
+    @param cmp Puntero a la función de comparación (el criterio).
+    @param found Puntero a bool que será 'true' si existe, o 'false' si no.
+    @return int El índice del elemento, o el índice de inserción si no existe.
  */
 static size_t binarySearch(void ** arr, size_t ammount, const void * target, int (*cmp)(const void *, const void *), bool * found){    // Paso 1: Manejo de arreglo vacío
     if (ammount == 0) {
@@ -602,10 +608,11 @@ void toBegin_zonaInicial(tripsADT tripsadt){
 
 int hasNext_zonaInicial(tripsADT trips){
     if(trips == NULL){
-        return ADT_ERR_MEM;
+        return false;
     }
     return trips->currentZoneIdx < trips->zone_ammount;
 }   
+
 //copio en name la zona en la que etoy parada
 void current_zonaInicial(tripsADT trips, char * name_q1){
     if(trips == NULL || trips->zone_ammount == 0 ) {
@@ -663,8 +670,12 @@ ADTERRCODE getZonaFinData(tripsADT trips, char * name_zona_fin, int *total_trips
 
 ADTERRCODE getLongestZonaFin(tripsADT trips, char * name, int *distance, fecha * date, hora * tiempo){
     //mientras se le haya cargado algun viaje reservo los valores
-    if(trips == NULL || trips->arr_zonas_inicio == NULL) {
-        return ADT_ERR_NO_ZONES ;
+    if(trips == NULL) {
+        return ADT_ERR_NO_ADT;
+    }
+
+    if(trips->arr_zonas_inicio == NULL) {
+        return ADT_ERR_NO_ZONES;
     }
 
     struct longest_zona_fin * zona_actual_longest = trips->arr_zonas_inicio[trips->currentZoneIdx]->longest_distance_trip;
@@ -686,9 +697,9 @@ void toBegin_barrio(tripsADT trips){
     trips->currentBarrioIdx = 0;
 }
 //me fijo si tiene sigueinte zona o si ya llegue al final
-ADTERRCODE hasNext_barrio(tripsADT trips){
+bool hasNext_barrio(tripsADT trips){
     if(trips == NULL){
-        return ADT_ERR_NO_BOROUGH;
+        return false;
     }
     return trips->currentBarrioIdx < trips->barrio_ammount;
 }
