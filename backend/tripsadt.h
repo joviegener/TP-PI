@@ -1,7 +1,7 @@
 #ifndef TRIPS_ADT_H
 #define TRIPS_ADT_H
 #include <stdlib.h>
-
+#include <stdbool.h>
 typedef struct tripsCDT * tripsADT;
 
 /*
@@ -154,7 +154,7 @@ void toBegin_barrio(tripsADT trips);
 /*
     Recibe el tad y verifica si hay un barrio siguiente a la posicion actual. Retorna verdadero si hay siguiente, falso si no
 */
-int hasNext_barrio(tripsADT trips);
+bool hasNext_barrio(tripsADT trips);
 
 /*
     Recibe el tad y un puntero a char donde se copiara el nombre del barrio actual. Retorna ADT_ERR_NO_BOROUGH si no hay barrios cargados, y ADT_OK si todo salio bien.

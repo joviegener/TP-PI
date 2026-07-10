@@ -1,7 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "tripsadt.h"
-#include "compare.h"
 #include <stdbool.h>
 
 typedef struct barrio * barrioPTR;
@@ -219,7 +218,7 @@ static int cmpZonaInicioNombreQsort(const void * a, const void * b);
     Retorna un valor menor a 0 si el id de la zona es menor al buscado, mayor a 0
     si es mayor, y 0 si son iguales.
 */
-int cmpZonaIDBsearch(const void * elemento, const void * targetPtr);
+static int cmpZonaIDBsearch(const void * elemento, const void * targetPtr);
 
 /*
     Compara el nombre de una zona de fin con un nombre buscado.
@@ -228,7 +227,7 @@ int cmpZonaIDBsearch(const void * elemento, const void * targetPtr);
     Retorna un valor menor a 0, 0 o mayor a 0 segun el orden alfabetico entre el
     nombre de la zona de fin y el buscado (resultado de strcmp).
 */
-int cmpZonaFinNombreBsearch(const void * elemento, const void * targetPtr);
+static int cmpZonaFinNombreBsearch(const void * elemento, const void * targetPtr);
 
 /*
     Compara el nombre de un barrio con un nombre buscado.
@@ -794,7 +793,7 @@ ADTERRCODE current_barrio(tripsADT trips, char * barrio_name){
 }
 
 void next_barrio(tripsADT trips){
-    if (hasNext_barrio(trips) == ADT_ERR_NO_BOROUGH){
+    if (!hasNext_barrio(trips)){
         return;
     }
     trips->currentBarrioIdx++;
