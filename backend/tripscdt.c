@@ -8,7 +8,7 @@
     typedef enum { PAY_CARD = 0, PAY_CASH, PAY_DISPUTE, PAY_FLEX, PAY_NO_CHARGE, PAYMENT_COUNT } PaymentType;
     
     // Constantes de texto para Nueva York
-    #define STR_PAY_CARD      "Credit Card"
+    #define STR_PAY_CARD      "Credit card"
     #define STR_PAY_CASH      "Cash"
     #define STR_PAY_DISPUTE   "Dispute"
     #define STR_PAY_FLEX      "Flex Fare trip"
@@ -720,6 +720,9 @@ ADTERRCODE getLongestZonaFin(tripsADT trips, char * zona_fin, int *distance, fec
     }
 
     struct longest_zona_fin * zona_actual_longest = trips->arr_zonas_inicio[trips->currentZoneIdx]->longest_distance_trip;
+    if (zona_actual_longest == NULL) {
+        return ADT_ERR_NO_ZONES;   // o un código nuevo tipo ADT_NO_LONGEST
+    }
     strcpy(zona_fin, zona_actual_longest->name);
     *distance = zona_actual_longest->dist; //luego en el print redondeo a dos
     *date = zona_actual_longest->fecha_i;

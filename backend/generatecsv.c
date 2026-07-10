@@ -64,10 +64,12 @@ static VALERRCODES createQ1_Q2CSV(tripsADT trips, const char * file_name_Q1, con
     return OK;
 }
 
-static void str_or_num(char * guardo, double valor){
-    (valor != 0 )  ? sprintf(guardo, "%0.2f", valor) :sprintf(guardo, "N/A");
-}   
-
+static void str_or_num(char * guardo, size_t size, double valor){
+    if (valor != 0)
+        snprintf(guardo, size, "%0.2f", valor);
+    else
+        snprintf(guardo, size, "N/A");
+}
 static VALERRCODES createQ3CSV(tripsADT trips, const char * file_name){
     FILE * fileQ3 = fopen(file_name, "w");
     if(fileQ3 == NULL){//checkeo que se haya abierto el archivo
@@ -77,9 +79,9 @@ static VALERRCODES createQ3CSV(tripsADT trips, const char * file_name){
     fprintf(fileQ3, HEADERQ3);
     char nombre_barrio[MAX_LENGTH_BOROUGH];
     double prom_propinas, prom_peaje, prom_extra;
-    char propinas[MAX_SIZE_EXTRAS]; 
-    char peaje[MAX_SIZE_EXTRAS];
-    char extra[MAX_SIZE_EXTRAS];
+    char propinas[MAX_LENGTH_AVG]; 
+    char peaje[MAX_LENGTH_AVG];
+    char extra[MAX_LENGTH_AVG];
     toBegin_barrio(trips);
     while(hasNext_barrio(trips)){
         
@@ -88,9 +90,9 @@ static VALERRCODES createQ3CSV(tripsADT trips, const char * file_name){
                 int nA = 0;
                 if(getBarrioData(trips, i, &prom_propinas, &prom_peaje, &prom_extra, &nA)==ADT_OK){
                     if(nA != 1){ //tengo que sacar este uno poruqe magic (mientras nA no sea cero copio)
-                    str_or_num(propinas, prom_propinas);
-                    str_or_num(peaje,prom_peaje);
-                    str_or_num(extra, prom_extra);
+                    str_or_num(propinas, MAX_LENGTH_AVG, prom_propinas);
+                    str_or_num(peaje, MAX_LENGTH_AVG, prom_peaje);
+                    str_or_num(extra, MAX_LENGTH_AVG, prom_extra);
                     fprintf(fileQ3,"%s;%d;%s;%s;%s\n", nombre_barrio, i, propinas, peaje, extra);
                     }
                 }

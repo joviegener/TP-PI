@@ -17,6 +17,7 @@ Constantes simbolicas relacionadas con argumentos
 #define BASE 10
 #define EOS '\0' //end of string
 #define NO_YEAR_CODE -1
+#define MAX_LENGTH_AVG 24
 
 //indice de cada argumento en argv[]
 typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;

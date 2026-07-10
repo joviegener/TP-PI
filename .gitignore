@@ -3,3 +3,5 @@
 *.gz
 
 /full_datasets/
+taxiCHI
+taxiNYC
