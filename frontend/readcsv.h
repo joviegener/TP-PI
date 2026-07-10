@@ -4,6 +4,7 @@
 #define CANT_PIES 5280
 #define VACIO 0
 
+#include "tripsadt.h"
 #ifdef NYC
     typedef enum {ID = 0, BOROUGH, ZONE} ORDEN_ZONES;
     typedef enum {PDAY = 0, PMONTH, PYEAR, PHOUR, PMIN, PSEC, DUR_MIN, DIST_MILES, ZI_ID, ZF_ID, PAYMENT_TYPE, TIPS, TOLLS, EXTRA, SUBTOTAL, TOTAL} ORDEN_TRIPS;

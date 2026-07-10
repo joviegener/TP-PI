@@ -6,6 +6,9 @@
 #include "generatecsv.h"
 
 
+void print_error(VALERRCODES err);
+VALERRCODES validate_load_gen_errors(VALERRCODES err);
+
 //Usar la flag -I en gcc para indicar en que path estan los archivos a incluir
 
 int main(int argc, char * argv[]){

@@ -38,17 +38,21 @@ typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_po
 #define FILE_NAME_Q4    "query4.csv"
 
 /* Macros que se van a usar dentro de TAD y que difieren dependiendo si son de NY o CHI */
-#define MAX_LENGTH_PAYMENT 14
+#define MAX_LENGTH_PAYMENT 16
 #define MAX_SIZE_EXTRAS 4
 
-#ifdef NY
-    #define MAX_LENGTH_ZONE 45
-    #define MAX_LENGTH_BOROUGH 13
+#define HOURS 24
+
+#ifdef NYC
+    #define PAYMENT_COUNT 5
+    #define MAX_LENGTH_ZONE 46
+    #define MAX_LENGTH_BOROUGH 14
     #define OUTSIDE_ZONE "Outside of NY"
     #define OUTSIDE_BOROUGH "N/A"
 #elif defined (CHI)
-    #define MAX_LENGTH_ZONE 20
-    #define MAX_LENGTH_BOROUGH 22
+    #define PAYMENT_COUNT 6
+    #define MAX_LENGTH_ZONE 21
+    #define MAX_LENGTH_BOROUGH 23
     #define OUTSIDE_ZONE "Outside of Chicago"
     #define OUTSIDE_BOROUGH "OUTSIDE OF CHICAGO"
 #endif

@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "validate.h" 
 
 static VALERRCODES convert_str(char * year_str, char ** endp, signed long * year_number);

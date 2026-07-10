@@ -5,11 +5,11 @@ CFLAGS = -pedantic -std=c23 -Wall -Wextra -fsanitize=address -g
 # Flags para directorios de headers (-I)
 # Se incluye frontend/validate para que puedas poner #include "validate.h" directamente
 # Se incluye backend/ porque es obligatorio segun la consigna
-INCLUDES = -I./frontend -I./frontend/validate -I./backend -I./frontend/settings
+INCLUDES = -I./frontend -I./frontend/validate -I./backend -I./frontend/settings 
 
 # Archivos fuente actuales
 # (Cuando agregues archivos al backend, deberás sumarlos aquí)
-SOURCES = frontend/main.c frontend/validate/validate.c
+SOURCES = frontend/main.c frontend/validate/validate.c backend/generatecsv.c backend/tripscdt.c frontend/readcsv.c
 
 # Regla principal: genera ambos ejecutables pedidos
 all: taxiNYC taxiCHI

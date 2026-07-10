@@ -3,7 +3,6 @@
 #include <string.h>
 #include "valerrorcodes.h"
 #include "readcsv.h"
-#include "tripsadt.h"
 
 #define MAX_POR_LINEA 256
 #define DELIM ";\n"
@@ -43,7 +42,7 @@ readLoadZones(char * filename, tripsADT adt) {
 
     char row[MAX_POR_LINEA];
     fgets(row, MAX_POR_LINEA, fileCsv); // se ignora la cabecera
-    VALERRCODES err;
+    ADTERRCODE err;
 
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_ZONES];
@@ -54,11 +53,10 @@ readLoadZones(char * filename, tripsADT adt) {
         int id = atoi(columnas[ID]);
         char * zona = columnas[ZONE];
         char * barrio = columnas[BOROUGH];
-
         err = addZone(adt, id, zona, barrio);
-        if (err != OK) {
+        if (err != ADT_OK) {
             fclose(fileCsv);
-            return err;
+            return BACKEND_OUT_OF_MEMORY;
         }
     }
 
@@ -82,8 +80,7 @@ readLoadTrips(char * filename, tripsADT adt) {
     // Se prepara por unica vez un struct para pasarle la informacion al tad. Se ira sobreescribiendo
     fecha fecha;
     hora horario;
-    VALERRCODES err;
-
+    ADTERRCODE adt_err;
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_TRIPS];
         
@@ -107,10 +104,10 @@ readLoadTrips(char * filename, tripsADT adt) {
         double total_amount = atof(columnas[TOTAL]);
 
         // Se pasa la informacion al adt. NOSOTROS: VER LA VALIDACION DE ERROR
-        err = registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
-        if (err != OK) {
+        adt_err = registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
+        if (adt_err != ADT_OK) {
             fclose(fileCsv);
-            return err;
+            return BACKEND_OUT_OF_MEMORY;
         }
     }
 
