@@ -99,48 +99,154 @@ typedef struct tripsCDT{
 
 } tripsCDT;
 
-
-
-
 /*
-    Realiza una búsqueda binaria genérica en un arreglo de punteros.
-    arr -> Arreglo genérico de punteros (void **).
-    ammount -> Cantidad actual de elementos en el arreglo.
-    target -> String a buscar.
-    cmp -> Puntero a la función que compara el elemento con el target.
-    found -> Puntero a bool donde se guardará true si se encontró, o false si no.
-    int -> El índice donde se encuentra el elemento, o el índice exacto donde DEBE insertarse si no existe.
+    Realiza una busqueda binaria generica sobre un arreglo de punteros ordenado.
+    arr: arreglo de punteros ordenado segun el criterio de cmp.
+    ammount: cantidad de elementos del arreglo.
+    target: puntero a la clave a buscar (su tipo lo interpreta cmp).
+    cmp: funcion de comparacion entre un elemento del arreglo y el target.
+    found: se setea en true si el elemento existe, false en caso contrario.
+    Retorna el indice del elemento si existe, o el indice donde deberia
+    insertarse para mantener el orden si no existe.
 */
 static size_t binarySearch(void ** arr, size_t ammount, const void * target, int (*cmp)(const void *, const void *), bool * found);
 
-
 /*
-    growArray: Agranda un bloque de memoria si la cantidad de elementos alcanzó la capacidad.
-    Retorna ADT_OK si todo salió bien (o si no fue necesario agrandar).
-    Retorna ADT_ERR_MEM si falló el realloc.
+    Agranda un bloque de memoria si la cantidad de elementos alcanzo la capacidad.
+    array: puntero al arreglo a agrandar.
+    capacity: puntero a la capacidad actual; se actualiza si se agranda.
+    ammount: cantidad de elementos ocupados en el arreglo.
+    blockSize: cantidad de elementos que se agregan al agrandar.
+    elemSize: cantidad de bytes que ocupa cada elemento.
+    Retorna ADT_OK si no hizo falta agrandar o si se agrando con exito,
+    y ADT_ERR_MEM si fallo la reserva de memoria.
 */
 static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, size_t blockSize, size_t elemSize);
 
-
 /*
-    Agrega un barrio al array de barrios y devuelve un puntero al barrio que agrego.
-    DEVUELVE:
-        ->NULL si hubo algun problema reservando memoria
-        ->Puntero al barrio que agrego si todo salio bien.
+    Busca un barrio por nombre en el arreglo de barrios (ordenado alfabeticamente).
+    Si el barrio ya existe retorna su puntero; si no existe lo crea, lo inserta
+    manteniendo el orden e inicializa en cero sus datos por hora.
+    tripsadt: el tad.
+    borough_name: nombre del barrio a buscar o agregar.
+    Retorna el puntero al barrio, o NULL si fallo la reserva de memoria.
 */
 static barrioPTR addBorough(tripsADT tripsadt, char * borough_name);
 
-static void freeBorough(tripsADT tripsadt);
-
+/*
+    Inserta una nueva zona de fin en el arreglo de zonas de fin de una zona de inicio,
+    en la posicion indicada para mantener el orden alfabetico, e inicializa su primer viaje.
+    zona_i_ptr: zona de inicio en cuyo arreglo se inserta la zona de fin.
+    zona_fin_name: nombre de la zona de fin (se guarda como puntero compartido, no se copia).
+    insert_idx: posicion del arreglo donde se realiza la insercion.
+    Retorna ADT_ERR_MEM si fallo la reserva de memoria y ADT_OK si todo salio bien.
+*/
 static ADTERRCODE insertZonaFin(zona_inicio * zona_i_ptr, char * zona_fin_name, size_t insert_idx);
 
+/*
+    Carga en dest los datos del viaje mas largo de una zona de inicio.
+    dest: estructura donde se copian los datos.
+    name: nombre de la zona de fin del viaje.
+    f: fecha de inicio del viaje.
+    h: hora de inicio del viaje.
+    duration: duracion del viaje en minutos.
+    dist: distancia del viaje en millas.
+*/
 static void cargarDatosLongest(longest_zona_fin * dest, const char * name, const fecha * f, const hora * h, size_t duration, double dist);
 
+/*
+    Compara dos momentos (fecha y hora) cronologicamente.
+    f1, h1: fecha y hora del primer momento.
+    f2, h2: fecha y hora del segundo momento.
+    Retorna un valor mayor a 0 si el primer momento es mas reciente que el segundo,
+    menor a 0 si es mas antiguo, y 0 si son iguales.
+*/
 static int compararCronologia(const fecha * f1, const hora * h1, const fecha * f2, const hora * h2);
 
+/*
+    Busca el indice de un medio de pago dentro del arreglo de pagos.
+    tripsadt: el tad.
+    payment_type: nombre del medio de pago a buscar.
+    Retorna el indice del medio de pago, o INVALID si no se reconoce.
+*/
 static int getPaymentIndex(const tripsADT tripsadt, const char * payment_type);
 
+/*
+    Indica si un anio esta dentro del rango de años configurado para filtrar.
+    Un limite negativo se interpreta como "sin filtro" en ese extremo del rango.
+    tripsadt: el tad.
+    trip_year: anio de inicio del viaje a evaluar.
+    Retorna true si el viaje debe considerarse y false en caso contrario.
+*/
 static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year);
+
+/*
+    Libera el arreglo de zonas de inicio con todos sus datos asociados
+    (nombre, viaje mas largo y arreglo de zonas de fin) y tambien los barrios.
+    Recibe el tad.
+*/
+static void freeZone(tripsADT tripsadt);
+
+/*
+    Libera el arreglo de barrios y todos los barrios que contiene.
+    Recibe el tad.
+*/
+static void freeBorough(tripsADT tripsadt);
+
+/* Ordenamientos (qsort) */
+
+/*
+    Compara dos zonas de inicio por su id, para ordenarlas en forma ascendente.
+    a, b: punteros a los dos elementos del arreglo que se estan comparando.
+    Retorna un valor menor a 0 si la primera zona tiene menor id, mayor a 0 si
+    tiene mayor id, y 0 si ambas tienen el mismo id.
+*/
+static int cmpZonaInicioIDQsort(const void * a, const void * b);
+
+/*
+    Compara dos zonas de inicio por su nombre, para ordenarlas alfabeticamente
+    en forma ascendente.
+    a, b: punteros a los dos elementos del arreglo que se estan comparando.
+    Retorna un valor menor a 0, 0 o mayor a 0 segun el orden alfabetico de los
+    nombres (resultado de strcmp).
+*/
+static int cmpZonaInicioNombreQsort(const void * a, const void * b);
+
+/*
+    Compara el id de una zona con un id buscado.
+    elemento: puntero a la zona del arreglo.
+    targetPtr: puntero al id (int) que se esta buscando.
+    Retorna un valor menor a 0 si el id de la zona es menor al buscado, mayor a 0
+    si es mayor, y 0 si son iguales.
+*/
+int cmpZonaIDBsearch(const void * elemento, const void * targetPtr);
+
+/*
+    Compara el nombre de una zona de fin con un nombre buscado.
+    elemento: puntero a la zona de fin del arreglo.
+    targetPtr: puntero al nombre (string) que se esta buscando.
+    Retorna un valor menor a 0, 0 o mayor a 0 segun el orden alfabetico entre el
+    nombre de la zona de fin y el buscado (resultado de strcmp).
+*/
+int cmpZonaFinNombreBsearch(const void * elemento, const void * targetPtr);
+
+/*
+    Compara el nombre de un barrio con un nombre buscado.
+    elemento: puntero al barrio del arreglo.
+    targetPtr: puntero al nombre (string) que se esta buscando.
+    Retorna un valor menor a 0, 0 o mayor a 0 segun el orden alfabetico entre el
+    nombre del barrio y el buscado (resultado de strcmp).
+*/
+static int cmpBarrioNombreBsearch(const void * elemento, const void * targetPtr);
+
+/*
+    Compara dos medios de pago para ordenarlos en forma descendente por
+    porcentaje, y a igual porcentaje en forma ascendente alfabetica por nombre.
+    a, b: punteros a los dos elementos del arreglo que se estan comparando.
+    Retorna un valor menor a 0 si el primer medio de pago debe ir antes, mayor a 0
+    si debe ir despues, y 0 si son equivalentes en ambos criterios.
+*/
+static int compare_pagos(const void * a, const void * b);
 
 static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year) {
     long from = tripsadt->from_year;
@@ -164,8 +270,6 @@ static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year) {
     // Por seguridad defensiva, si cae en un caso no contemplado (ej: from < 0 y to >= 0)
     return false; 
 }
-
-
 
 
 void calcular_porcentajes(tripsADT tripsadt){
@@ -311,12 +415,7 @@ tripsADT newtripsADT(signed long from_year, signed long to_year, char ** payment
     return new_adt;
 }
 ADTERRCODE addZone(tripsADT tripsadt, int id, char * zone_name, char * b_inicio){
-    /*
-        Que tengo que hacer:
-            1-> Crear la zona con un malloc 
-            2->asignarle una copa del nombre.
-            3->Guadar el puntero de zona inicio en arr_zonas_inicio del tripsadt
-    */
+
     zona_inicio * new_zona = malloc(sizeof(zona_inicio));
     if (new_zona == NULL) {
         return ADT_ERR_MEM;
@@ -483,7 +582,6 @@ ADTERRCODE registerTripData(
     bool has_extra_charges,
     double total_amount
 ){
-    //PRIMERO QUE NADA ORDENO EL VECTOR DE ZONAS POR ID y barrios Por nombre
     static int sorted = 0;
     if(sorted == 0){
         sorted = 1;
@@ -491,8 +589,6 @@ ADTERRCODE registerTripData(
         qsort(tripsadt->arr_zonas_inicio, tripsadt->zone_ammount, sizeof(*tripsadt->arr_zonas_inicio), cmpZonaInicioIDQsort);
     }
 
-    //busco la zona de inicio y fin con binary search por id en el vector de zonas inicio
-    //para validar si existen en la ciudad, si no existen
     //no guardo ningun dato
     bool found_zonaI = false;
     size_t idx_zonaI = binarySearch((void**)tripsadt->arr_zonas_inicio, tripsadt->zone_ammount, &zona_i, cmpZonaIDBsearch, &found_zonaI);
@@ -501,11 +597,6 @@ ADTERRCODE registerTripData(
     size_t idx_zonaF = binarySearch((void**)tripsadt->arr_zonas_inicio, tripsadt->zone_ammount, &zona_f, cmpZonaIDBsearch, &found_zonaF);
     if(found_zonaI && found_zonaF){
         // si ambas zonas son validas, puedo continuar la ejecucion
-        
-        /*
-            1)  Busco si la zona de fin esta o no en el vector de zonas de fin
-                por NOMBRE, asi me devuelve el id donde insertar
-        */
         //como encontre la zona de fin en el vector de zonas de inicio, me guardo su nombre como target para el bsearch
         char * aux_name = tripsadt->arr_zonas_inicio[idx_zonaF]->name;
 
@@ -523,12 +614,7 @@ ADTERRCODE registerTripData(
                 return err;
             }
         }
-        //DATOS PARA LA QUERY 2
-        //comparo distancia, la hora y fecha que me pasaron por parametro
-        //con la fecha y hora del viaje mas largo.
-        //si no hay viaje mas largo, creo la estructura y pongo la informacion
-        //de la zona de fin que acabo de crear 
-        
+
         //cree punteros auxiliares para mas comodidad
         zona_inicio * aux_zonaI = tripsadt->arr_zonas_inicio[idx_zonaI];
         longest_zona_fin * aux_longest = aux_zonaI->longest_distance_trip;
@@ -558,7 +644,7 @@ ADTERRCODE registerTripData(
                 }
             }
         }
-        //DATOS PARA LA QUERY 3
+
         barrioPTR aux_barrio_ptr = aux_zonaI->barrio_inicio;
         //indexo el vector de horas del barrio con hora_inicio->hora y actualizo 
         //los datos.
@@ -575,8 +661,6 @@ ADTERRCODE registerTripData(
             aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].cant_viajes_cargos_extra++;
         }
 
-        // QUERY 4
-       // QUERY 4
         if (IsYearInFilterRange(tripsadt, fecha_inicio->anio)) {
 
             int pay_idx = getPaymentIndex(tripsadt, payment_type);
@@ -643,10 +727,7 @@ int hasNext_zonaFin(tripsADT trips){
     }
     return trips->arr_zonas_inicio[trips->currentZoneIdx]->current_ZonaFinalIdx < trips->arr_zonas_inicio[trips->currentZoneIdx]->zona_fin_ammount;
 }
-/*
-   En esta funcion como ningun otra queary usa zonas finales del mismo modo que la 1, paso a la próxima 
-   zona, pero antes guarda los datos 
-*/
+
 void next_zonaFin(tripsADT trips){
     if (trips == NULL || !hasNext_zonaFin(trips)){
         return;
@@ -696,7 +777,7 @@ void toBegin_barrio(tripsADT trips){
     }
     trips->currentBarrioIdx = 0;
 }
-//me fijo si tiene sigueinte zona o si ya llegue al final
+
 bool hasNext_barrio(tripsADT trips){
     if(trips == NULL){
         return false;
@@ -704,7 +785,6 @@ bool hasNext_barrio(tripsADT trips){
     return trips->currentBarrioIdx < trips->barrio_ammount;
 }
 
-//copio en name la zona en la que etoy parada
 ADTERRCODE current_barrio(tripsADT trips, char * barrio_name){
     if (trips == NULL || trips->barrio_ammount == 0 || trips->barrio_arr == NULL){
         return ADT_ERR_NO_BOROUGH;
@@ -712,7 +792,7 @@ ADTERRCODE current_barrio(tripsADT trips, char * barrio_name){
     strcpy(barrio_name, trips->barrio_arr[trips->currentBarrioIdx]->name);
     return ADT_OK;
 }
-//me voy a la proxima zona de incio
+
 void next_barrio(tripsADT trips){
     if (hasNext_barrio(trips) == ADT_ERR_NO_BOROUGH){
         return;
@@ -756,11 +836,7 @@ ADTERRCODE getPagosData(tripsADT trips, int metodo, long int * porcentaje, char 
     return ADT_OK;
 }
 
-/* --- COMPARACIONES PARA QSORT (Doble Puntero) --- */
-
-
-// Ordenar el vector principal por ID (usando enteros)
-int cmpZonaInicioIDQsort(const void * a, const void * b) {
+static int cmpZonaInicioIDQsort(const void * a, const void * b) {
     /* Recordatorio: qsort pasa la dirección de la "cajita" (puntero a puntero).
     */
     const zona_inicio * const * ptrA = (const zona_inicio * const *)a;
@@ -774,22 +850,14 @@ int cmpZonaInicioIDQsort(const void * a, const void * b) {
     }
     return 0;
 }
-// Para Query 1 y 2: Ordenar el vector principal alfabéticamente al final
-int cmpZonaInicioNombreQsort(const void * a, const void * b) {
+
+static int cmpZonaInicioNombreQsort(const void * a, const void * b) {
     const zona_inicio * const * ptrA = (const zona_inicio * const *)a;
     const zona_inicio * const * ptrB = (const zona_inicio * const *)b;
     return strcmp((*ptrA)->name, (*ptrB)->name);
 }
 
-/* --- COMPARACIONES PARA BINARYSEARCH --- */
-
-/**
- * cmpZonaIDBsearch: Compara el ID de una zona (struct) con un ID buscado (int).
- * Sirve tanto para validar pu_location_id como do_location_id en el vector principal.
- * * @param elemento: Puntero a la estructura zona_inicio (casteado de void *)
- * @param targetID: Puntero al entero del ID que se está buscando
- */
-int cmpZonaIDBsearch(const void * elemento, const void * targetPtr) {
+static int cmpZonaIDBsearch(const void * elemento, const void * targetPtr) {
     const zona_inicio * zi = (const zona_inicio *)elemento;
     const int * targetID = (const int *)targetPtr; // Casteo correcto a int*
 
@@ -801,26 +869,23 @@ int cmpZonaIDBsearch(const void * elemento, const void * targetPtr) {
     return 0;
 }
 
-// Para tu inserción ordenada en arr_zonas_fin (alfabético por nombre)
-int cmpZonaFinNombreBsearch(const void * elemento, const void * targetNamePtr) {
+static int cmpZonaFinNombreBsearch(const void * elemento, const void * targetNamePtr) {
     const zona_fin * zf = (const zona_fin *)elemento;
     const char * targetName = (const char *)targetNamePtr;
     return strcmp(zf->name, targetName);
 }
 
-// Para ordenar por orden alfabetico los barrios y para binary search
-int cmpBarrioNombreBsearch(const void * elemento, const void * targetNamePtr) {
+static int cmpBarrioNombreBsearch(const void * elemento, const void * targetNamePtr) {
     const barrio * b = (const barrio *)elemento; 
     const char * targetName = (const char *)targetNamePtr; // Casteo adentro
     return strcmp(b->name, targetName);
 }
-int compare_pagos(const void * a, const void * b){
-    // 1. Castear los punteros genéricos. 
-    // Como el arreglo contiene (datos_de_pago *), qsort pasa un (datos_de_pago **)
+static int compare_pagos(const void * a, const void * b){
+
     const datos_de_pago * pago_a = *(const datos_de_pago **)a;
     const datos_de_pago * pago_b = *(const datos_de_pago **)b;
 
-    // 2. Comparación por porcentaje descendente (de mayor a menor)
+    // Comparación por porcentaje descendente (de mayor a menor)
     if (pago_a->porcentaje > pago_b->porcentaje) {
         return -1; 
     }
@@ -828,9 +893,10 @@ int compare_pagos(const void * a, const void * b){
         return 1;
     }
 
-    // 3. Desempate alfabético ascendente (A-Z) en caso de igual porcentaje
+    // Desempate alfabético ascendente (A-Z) en caso de igual porcentaje
     return strcmp(pago_a->name, pago_b->name);
 }
+
 static void freeZonaFin(zona_inicio * zonaInicio) {
     if (zonaInicio->arr_zonas_fin == NULL) return;
     for (size_t i = 0; i < zonaInicio->zona_fin_ammount; i++) {
@@ -839,6 +905,7 @@ static void freeZonaFin(zona_inicio * zonaInicio) {
     }
     free(zonaInicio->arr_zonas_fin);
 }
+
 static void freeZone(tripsADT tripsadt) {
     for (size_t i = 0; i < tripsadt->zone_ammount; i++) {
         free(tripsadt->arr_zonas_inicio[i]->name);
@@ -864,6 +931,7 @@ static void freeBorough(tripsADT tripsadt){
     }
     free(tripsadt->barrio_arr);
 }
+
 void freeTripsADT(tripsADT tripsadt){
     if (tripsadt == NULL) return;
 

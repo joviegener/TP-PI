@@ -25,10 +25,7 @@ que son necesarias
 6. ctablelib: sub directorio que contiene la libreria htmlTable para poder devolver archivos de salida en formato HTML. 
 
 ### Backend
-1. tripsadt.h: Contiene las funciones necesarias (crear, agregar, procesar,liberar, etc) para almacenar todos los datos de los viajes de taxi, 
-las zonas y los barrios.
-2. compare.h: contiene las funciones que se le van a pasar a los qsort utilizados.
-
+1. tripsadt.h: Contiene las funciones necesarias (crear, agregar, procesar,liberar, etc) para almacenar todos los datos de los viajes de taxi, las zonas y los barrios.
 
 ## Compilar
 Para compilar el programa utilizar el comando make para crear ejecutables para cada ciudad taxiNY y taxiCHI
