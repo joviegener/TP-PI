@@ -1,7 +1,7 @@
 #ifndef GEN_DEFINES_H
 #define GEN_DEFINES_H
 
-/*Constantes simbolicas relacionadas con argumentos*/
+/* Constantes simbolicas relacionadas con argumentos */
 #define MAX_ARGS 5
 #define MIN_ARGS 3
 #define BASE 10
@@ -9,7 +9,7 @@
 #define NO_YEAR_CODE -1
 #define MAX_LENGTH_AVG 24
 
-/* indice de cada argumento en argv[] */
+/* Indice de cada argumento en argv[] */
 typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_pos;
 
 /* Macros que tienen que ver con los nombres de los archivos y los nombres que deben tener las columnas */
@@ -67,8 +67,7 @@ typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_po
 #define DIGITS_FOR_TRUNC 100
 #define HOURS 24
 
-/* Macros que cambian de valor dependiendo de que ciudad que estamos analizando*/
-
+/* Macros que cambian de valor dependiendo de que ciudad que estamos analizando */
 #ifdef NYC
     #define PAYMENT_COUNT 5
     #define MAX_LENGTH_ZONE 46

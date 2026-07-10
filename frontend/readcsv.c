@@ -34,15 +34,15 @@ VALERRCODES
 readLoadZones(char * filename, tripsADT adt) {
     FILE * fileCsv = fopen(filename, "r");
 
-    // Retorno si no se pudo abrir
+    // Retorno si no se pudo abrir el archivo
     if (fileCsv == NULL) {
         return COULD_NOT_OPEN;
     }
 
     char row[MAX_POR_LINEA];
     fgets(row, MAX_POR_LINEA, fileCsv); // se ignora la cabecera
+    
     ADTERRCODE err;
-
     while(fgets(row, MAX_POR_LINEA, fileCsv)) {
         char * columnas[MAX_COLS_ZONES];
 
@@ -105,7 +105,7 @@ readLoadTrips(char * filename, tripsADT adt) {
 
         double total_amount = atof(columnas[TOTAL]);
 
-        // Se pasa la informacion al adt. NOSOTROS: VER LA VALIDACION DE ERROR
+        // Se pasa la informacion al adt
         adt_err = registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
         if (adt_err != ADT_OK) {
             fclose(fileCsv);

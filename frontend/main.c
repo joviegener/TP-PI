@@ -6,7 +6,8 @@
 #include "generate.h"
 
 
-int main(int argc, char * argv[]) {
+int
+main(int argc, char * argv[]) {
     // Validaciones de argumentos
     // Primero se valida la cantidad
     VALERRCODES err;

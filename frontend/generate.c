@@ -9,7 +9,8 @@
  * size: tamaño máximo de dest
  * cents: monto en centavos para ser cambiado
  */
-static void avgToStr(char * dest, size_t size, long cents) {
+static void
+avgToStr(char * dest, size_t size, long cents) {
     if (cents == 0) {
         snprintf(dest, size, "N/A");
     } else {
@@ -17,14 +18,15 @@ static void avgToStr(char * dest, size_t size, long cents) {
     }
 }
 
+
 /*
  * Genera los archivos .csv y .html para la Query 1 (viajes por zona) y la Query 2 (viaje más largo),
  * cada una con sus encabezados y datos correspondientes.
  * Reciben trips, un puntero al TAD que contiene la información guardada
  * y retorna OK si se pudo crear el archivo con exito y COULD_NOT_OPEN en caso de error
  */
-
-static VALERRCODES generateQ1_Q2(tripsADT trips) {
+static VALERRCODES
+generateQ1_Q2(tripsADT trips) {
     FILE * csvQ1 = fopen(FILE_Q1_CSV, "w");
     FILE * csvQ2 = fopen(FILE_Q2_CSV, "w");
     if (csvQ1 == NULL || csvQ2 == NULL) {
@@ -100,6 +102,7 @@ static VALERRCODES generateQ1_Q2(tripsADT trips) {
     return OK;
 }
 
+
 /*
  * Genera los archivos .csv y .html para la Query 3 con su encabezado correspondientes,
  * contiene los promedios de montos totales por barrio y hora de inicio, separando por si contenía peajes,
@@ -107,8 +110,8 @@ static VALERRCODES generateQ1_Q2(tripsADT trips) {
  * Reciben trips, un puntero al TAD que contiene la información guardada
  * y retorna OK si se pudo crear el archivo con exito y COULD_NOT_OPEN en caso de error
  */
-
-static VALERRCODES generateQ3(tripsADT trips) {
+static VALERRCODES
+generateQ3(tripsADT trips) {
     FILE * csvQ3 = fopen(FILE_Q3_CSV, "w");
     if (csvQ3 == NULL) {
         return COULD_NOT_OPEN;
@@ -163,7 +166,8 @@ static VALERRCODES generateQ3(tripsADT trips) {
  * Recibe trips, un puntero al TAD que contiene la información guardada
  * y retorna OK si se pudo crear el archivo con exito y COULD_NOT_OPEN en caso de error
  */
-static VALERRCODES generateQ4(tripsADT trips) {
+static VALERRCODES
+generateQ4(tripsADT trips) {
     FILE * csvQ4 = fopen(FILE_Q4_CSV, "w");
     if (csvQ4 == NULL) {
         return COULD_NOT_OPEN;
@@ -195,7 +199,8 @@ static VALERRCODES generateQ4(tripsADT trips) {
 }
 
 
-VALERRCODES generate_queries(tripsADT trips) {
+VALERRCODES
+generate_queries(tripsADT trips) {
     if (trips == NULL) {
         return BACKEND_OUT_OF_MEMORY;
     }

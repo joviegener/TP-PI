@@ -23,10 +23,10 @@ print_error(VALERRCODES err) {
         printf("ERROR %d: Se envio un rango de anios invalido\n", err);
         break;
     case COULD_NOT_OPEN:
-        printf("Error %d: No se pudo abrir un archivo\n", err);
+        printf("ERROR %d: No se pudo abrir un archivo\n", err);
         break;
     case BACKEND_OUT_OF_MEMORY:
-        printf("Error %d: El backend no tiene espacio suficiente para almacenar la informacion\n", err);
+        printf("ERROR %d: El backend no tiene espacio suficiente para almacenar la informacion\n", err);
         break;
     default:
         break;
