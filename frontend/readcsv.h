@@ -6,10 +6,12 @@
 #define CANT_PIES 5280
 #define VACIO 0
 
-/* Definicion de los ordenes de las columnas en los archivos csv y sus normalizaciones*/
+/* Definicion de los ordenes de las columnas en los archivos csv y sus normalizaciones */
 #ifdef NYC
     typedef enum {ID = 0, BOROUGH, ZONE} ORDEN_ZONES;
     typedef enum {PDAY = 0, PMONTH, PYEAR, PHOUR, PMIN, PSEC, DUR_MIN, DIST_MILES, ZI_ID, ZF_ID, PAYMENT_TYPE, TIPS, TOLLS, EXTRA, SUBTOTAL, TOTAL} ORDEN_TRIPS;
+    char * metodos_de_pago[] = {"Credit card", "Cash", "Dispute", "Flex Fare trip", "No charge"};
+    #define CANT_METODOS_PAGO 5
     #define MAX_COLS_ZONES (ZONE + 1)    
     #define MAX_COLS_TRIPS (TOTAL + 1)
     #define OBTENER_DISTANCIA(columnas) (atof(columnas[DIST_MILES]))
@@ -19,7 +21,9 @@
     #define HUBO_EXTRA(columnas) (atoi(columnas[EXTRA]))
 #elif defined(CHI)
     typedef enum {ID = 0, ZONE, BOROUGH} ORDEN_ZONES;
-    typedef enum {PDAY = 0, PMONTH, PYEAR, PHOUR, PMIN, DUR_MIN, DIST_FEET, ZI_ID, ZF_ID, SUBTOTAL, TIPS, TOLLS, EXTRA, TOTAL, PAYMENT_TYPE} ORDEN_TRIPS;   
+    typedef enum {PDAY = 0, PMONTH, PYEAR, PHOUR, PMIN, DUR_MIN, DIST_FEET, ZI_ID, ZF_ID, SUBTOTAL, TIPS, TOLLS, EXTRA, TOTAL, PAYMENT_TYPE} ORDEN_TRIPS;  
+    char * metodos_de_pago[] = {"Credit Card", "Cash", "Dispute", "Mobile", "No Charge", "Prcard"};
+    #define CANT_METODOS_PAGO 6
     #define MAX_COLS_ZONES (BOROUGH + 1)
     #define MAX_COLS_TRIPS (PAYMENT_TYPE + 1)
     #define OBTENER_DISTANCIA(columnas) (atof(columnas[DIST_FEET]) / CANT_PIES)

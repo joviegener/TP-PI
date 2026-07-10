@@ -9,7 +9,6 @@ Codigos de error que devuelve el adt (conocidos y utilizados por el front)
 typedef enum {
     ADT_OK = 0,
     ADT_ERR_MEM,
-    ADT_ERR_FAIL,
     ADT_PAGOS_OUT_OF_IDX,
     ADT_ERR_NO_PAY,
     ADT_ERR_NO_ZONES,

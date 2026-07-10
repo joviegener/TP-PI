@@ -764,7 +764,7 @@ void next_barrio(tripsADT trips){
 }
 ADTERRCODE getBarrioData(tripsADT trips, int hora, long int * propinas, long int *peajes, long int *extra, int *nA){
     if(trips == NULL || trips->barrio_arr == NULL ) {
-        return ADT_ERR_FAIL; 
+        return ADT_ERR_NO_BOROUGH; 
     }
     struct datos_hora * hourData = &(trips->barrio_arr[trips->currentBarrioIdx]->datos_horas_arr[hora]);
     if (hourData == NULL) {
