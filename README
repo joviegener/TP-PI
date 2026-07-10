@@ -46,10 +46,11 @@ Incluye informacion usada por todo el frontend
 
 ### extra/ctablelib/
 Libreria CTable provista por la Catedra para generar los archivos html de
-salida. No se puede modificar.
+salida.
 
-- htmlTable.h / htmlTable.c: implementación de la librería.
-- main.c: ejemplo de uso provisto con la librería.
+- htmlTable.h: inlcuye la declaracion de funciones para generar archivos
+  html.
+- htmlTable.c: implementacion de la libreria.
 
 
 ## Compilacion
