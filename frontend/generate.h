@@ -3,6 +3,10 @@
 
 #include "tripsadt.h"
 #include "valerrorcodes.h"
+#include "generate.h"
+#include "gendefines.h"
+#include "htmlTable.h"
+
 
 /*
  * Genera los archivos de salida .csv y .html de todas las queries.
