@@ -1,15 +1,63 @@
-Comentario para nosotros durante el tp:
 
-compilar el codigo en PAMPERO con las siguientes flags:
+# Trabajo Práctico Programación Imperativa 
 
-–pedantic –std=c23 -Wall -Wextra -fsanitize=address -g
+## Archivos Fuente
 
-USAR SIEMPRE PARA DETECTAR ERRORES, WARNINGS, ETC.
+1. main.c: lee y procesa los archivos de las zonas de NYC, las zonas de CHI, además de los viajes realizado en cada una
+de estas ciudades. Se validan los arugumentos pasados por parámetro. Genera los archivos HTML y CSV de salida con los resultados
+obtenidos para todas las querys implementadas.
 
-Reglas de estilo sobre readmes (esta en el doc de consignas):
+## Directorios Utilizados
+### Frontend
+1. Sub Directorio validate: encapsula el validate.h y el validate.c, se crea un directorio dentro del front para separar bien
+lo que es la lectura de archivos con las validaciones de los errores 
+    validate.h: Contiene las funciones para validar que los parámetros recibidos sean correctos y que el puntero al TAD
+    no sea nulo.
+2. readcsv.h: Contiene las funciones que se encargan de abrir y leer los CSV pasados por parámetro, además
+se encarga de el parseo de las lineas de estos mismos.
+3. generate.h: Define las funciones que se encargan de recolectar la información profesada para exportar los
+resultados finales de cada query en archivos CSV y HTML.
+4. main.c
+5. Sub Directorio settings: almacena aquellos archivos dedicados exlusivamente a los errores que pueden ser retornados y constantes definidas
+que son necesarias 
+    gendefines.h: contiene todas las contantes que se van a utilizar 
+    valerrorcodes.h: contiene los posibles valores que pueden tener los errores que se retornan
+6. ctablelib: sub directorio que contiene la libreria htmlTable para poder devolver archivos de salida en formato HTML. 
 
-Es conveniente el uso del archivo README (en mayúsculas) como resumen del contenido que se encuentra en cada directorio. 
-En dicho archivo se explica para qué sirve cada uno de los archivos, cómo generar el ejecutable, como ejecutar el programa.
-Cualquier información que sea útil para el que tiene que generar o usar el ejecutable.
+### Backend
+1. tripsadt.h: Contiene las funciones necesarias (crear, agregar, procesar,liberar, etc) para almacenar todos los datos de los viajes de taxi, 
+las zonas y los barrios.
+2. compare.h: contiene las funciones que se le van a pasar a los qsort utilizados.
 
-En este archivo despues vamos a poner directorios, indicaciones de compilacion, ejecucion, etc.
+
+## Compilar
+Para compilar el programa utilizar el comando make para crear ejecutables para cada ciudad taxiNY y taxiCHI
+
+## Ejecución
+Para ejecutar y crear los archivos de cada query se utilizan los siguientes comandos dependiendo de que ciudad
+se quieren extraer los datos:
+
+Para New York City:
+    ./taxiNYC tripsNYC.csv zonesNYC.csv 
+
+Para Chicago:
+     ./taxiCHI tripsCHI.csv zonesCHI.csv 
+
+Estos dos comandos tomarian los datos de todos los años presentes dentro de los archivos pero se puede acotar
+el rango de años de los que quiero extraer datos.
+
+Si solo quiero saber los datos de los viajes de un año en adelante paso además del comando anterior un año de inicio,
+por ejemplo:
+    ./taxiNYC tripsNYC.csv zonesNYC.csv 2001
+
+Si quiero saber los datos de los viajes entre dos años específicos utilizo,
+por ejemplo:
+      ./taxiNYC tripsNYC.csv zonesNYC.csv 2004 2010
+
+## Autores del Proyecto
+
+67960 - Loreta Mercedes Noël lnoel@itba.edu.ar
+66139 - Alma Krischcautzky akrischcautzky@itba.edu.ar
+66198 - Bautista Violante bviolante@itba.edu.ar
+67550 - Josefina Viegener joviegener@itba.edu.ar
+
