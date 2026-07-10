@@ -5,6 +5,13 @@
 #include "readcsv.h"
 #include "generate.h"
 
+/* Nombres de los medios de pago segun la ciudad. Se define aca (un unico .c)
+ * para que el back los reciba por parametro y no dependa de la ciudad. */
+#ifdef NYC
+    static char * metodos_de_pago[] = {"Credit card", "Cash", "Dispute", "Flex Fare trip", "No charge"};
+#elif defined(CHI)
+    static char * metodos_de_pago[] = {"Credit Card", "Cash", "Dispute", "Mobile", "No Charge", "Prcard"};
+#endif
 
 int
 main(int argc, char * argv[]) {
@@ -25,7 +32,8 @@ main(int argc, char * argv[]) {
     }
 
     // Una vez que se asegura que no hay errores con los parametros, se crea el tad
-    tripsADT adt = newtripsADT(from_year_num, to_year_num);
+    tripsADT adt = newtripsADT(from_year_num, to_year_num, metodos_de_pago, CANT_METODOS_PAGO);
+
     if (adt == NULL) {
         print_error(BACKEND_OUT_OF_MEMORY);
         return BACKEND_OUT_OF_MEMORY;

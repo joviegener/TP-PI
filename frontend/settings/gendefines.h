@@ -74,12 +74,14 @@ typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_po
     #define MAX_LENGTH_BOROUGH 14
     #define OUTSIDE_ZONE "Outside of NYC"
     #define OUTSIDE_BOROUGH "N/A"
+    #define CANT_METODOS_PAGO 5
 #elif defined (CHI)
     #define PAYMENT_COUNT 6
     #define MAX_LENGTH_ZONE 21
     #define MAX_LENGTH_BOROUGH 23
     #define OUTSIDE_ZONE "Outside of Chicago"
     #define OUTSIDE_BOROUGH "OUTSIDE OF CHICAGO"
+    #define CANT_METODOS_PAGO 6
 #endif
 
 #endif

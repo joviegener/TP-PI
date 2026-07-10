@@ -58,7 +58,7 @@ readLoadZones(char * filename, tripsADT adt) {
         err = addZone(adt, id, zona, barrio);
         if (err != ADT_OK) {
             fclose(fileCsv);
-            return err;
+            return BACKEND_OUT_OF_MEMORY;
         }
     }
 
@@ -109,7 +109,7 @@ readLoadTrips(char * filename, tripsADT adt) {
         adt_err = registerTripData(adt, &fecha, &horario, dur_min, trip_dist, id_zi, id_zf, payment_type, has_tips, has_tolls, has_extra, total_amount);
         if (adt_err != ADT_OK) {
             fclose(fileCsv);
-            return err;
+            return BACKEND_OUT_OF_MEMORY;
         }
     }
 

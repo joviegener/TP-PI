@@ -30,10 +30,13 @@ typedef struct hora{
 }hora;
 
 /*
-Crea un nuevo trips adt 
-*/
-tripsADT newtripsADT(signed long from_year, signed long to_year);
-
+ * Crea un nuevo ADT de viajes.
+ * from_year / to_year: rango de años para filtrar (negativos = sin filtro).
+ * payment_types: arreglo con los nombres de los medios de pago posibles.
+ * payment_count: cantidad de elementos de payment_types.
+ * Retorna NULL si falla la reserva de memoria.
+ */
+tripsADT newtripsADT(signed long from_year, signed long to_year, char ** payment_types, size_t payment_count);
 /*
 Agrega una zona al array de zonas.
 recibe un puntero a barrio 

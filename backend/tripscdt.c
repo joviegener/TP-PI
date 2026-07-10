@@ -4,28 +4,6 @@
 #include "compare.h"
 #include <stdbool.h>
 
-#ifdef NYC
-    typedef enum { PAY_CARD = 0, PAY_CASH, PAY_DISPUTE, PAY_FLEX, PAY_NO_CHARGE, PAYMENT_COUNT } PaymentType;
-    
-    // Constantes de texto para Nueva York
-    #define STR_PAY_CARD      "Credit card"
-    #define STR_PAY_CASH      "Cash"
-    #define STR_PAY_DISPUTE   "Dispute"
-    #define STR_PAY_FLEX      "Flex Fare trip"
-    #define STR_PAY_NO_CHARGE "No charge"
-
-#elif defined(CHI)
-    typedef enum { PAY_CREDIT = 0, PAY_CASH, PAY_DISPUTE, PAY_MOBILE, PAY_NO_CHARGE, PAY_PRCARD, PAYMENT_COUNT } PaymentType;
-    
-    // Constantes de texto para Chicago
-    #define STR_PAY_CREDIT    "Credit Card"
-    #define STR_PAY_CASH      "Cash"
-    #define STR_PAY_DISPUTE   "Dispute"
-    #define STR_PAY_MOBILE    "Mobile"
-    #define STR_PAY_NO_CHARGE "No Charge"
-    #define STR_PAY_PRCARD    "Prcard"
-#endif
-
 typedef struct barrio * barrioPTR;
 /*
 Constantes simbolicas utilizadas dentro del adt (desconocidas para el front)
@@ -117,7 +95,8 @@ typedef struct tripsCDT{
     int outside_zone_id;
 
     //array de punteros a struct datos de pago
-    datos_de_pago * arr_pagos[PAYMENT_COUNT];
+    datos_de_pago ** arr_pagos;
+    size_t payment_count;
 
 }tripsCDT;
 
@@ -157,8 +136,7 @@ static ADTERRCODE insertZonaFin(zona_inicio * zona_i_ptr, char * zona_fin_name, 
 
 static void cargarDatosLongest(longest_zona_fin * dest, const char * name, const fecha * f, const hora * h, size_t duration, double dist);
 static int compararCronologia(const fecha * f1, const hora * h1, const fecha * f2, const hora * h2);
-
-static int getPaymentIndex(const char * payment_type);
+static int getPaymentIndex(const tripsADT tripsadt, const char * payment_type);
 
 static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year);
 
@@ -186,54 +164,22 @@ static bool IsYearInFilterRange(const tripsADT tripsadt, size_t trip_year) {
     return false; 
 }
 void calcular_porcentajes(tripsADT tripsadt){
-    for(int i = 0; i < PAYMENT_COUNT; i++){
+    for(size_t i = 0; i < tripsadt->payment_count; i++){
         if (tripsadt->arr_pagos[i]->total_viajes > 0) {
-            
             tripsadt->arr_pagos[i]->porcentaje = (double)tripsadt->arr_pagos[i]->cant_mismo_inicio_fin / tripsadt->arr_pagos[i]->total_viajes;
         } else {
             tripsadt->arr_pagos[i]->porcentaje = 0.0;
         }
     }
-    qsort(tripsadt->arr_pagos, PAYMENT_COUNT, sizeof(datos_de_pago *), compare_pagos);
+    qsort(tripsadt->arr_pagos, tripsadt->payment_count, sizeof(*tripsadt->arr_pagos), compare_pagos);
 }
-static int getPaymentIndex(const char * payment_type) {
-    #ifdef NYC
-        if (strcmp(payment_type, STR_PAY_CARD) == 0){
-            return PAY_CARD;
-        }  
-        if (strcmp(payment_type, STR_PAY_CASH) == 0){ 
-            return PAY_CASH;
+static int getPaymentIndex(const tripsADT tripsadt, const char * payment_type) {
+    for (size_t i = 0; i < tripsadt->payment_count; i++) {
+        if (strcmp(tripsadt->arr_pagos[i]->name, payment_type) == 0) {
+            return (int)i;
         }
-        if (strcmp(payment_type, STR_PAY_DISPUTE) == 0){
-            return PAY_DISPUTE;
-        }
-        if (strcmp(payment_type, STR_PAY_FLEX) == 0){
-            return PAY_FLEX;
-        }
-        if (strcmp(payment_type, STR_PAY_NO_CHARGE) == 0){
-            return PAY_NO_CHARGE;
-        }
-    #elif defined(CHI)
-        if (strcmp(payment_type, STR_PAY_CREDIT) == 0){
-            return PAY_CREDIT;
-        }
-        if (strcmp(payment_type, STR_PAY_CASH) == 0){
-            return PAY_CASH;
-        }
-        if (strcmp(payment_type, STR_PAY_DISPUTE) == 0){
-            return PAY_DISPUTE;
-        }
-        if (strcmp(payment_type, STR_PAY_MOBILE) == 0){
-            return PAY_MOBILE;
-        }
-        if (strcmp(payment_type, STR_PAY_NO_CHARGE) == 0){
-            return PAY_NO_CHARGE;
-        }
-        if (strcmp(payment_type, STR_PAY_PRCARD) == 0){
-            return PAY_PRCARD;
-        }
-    #endif
-    return INVALID; // Por si viene un valor inválido o no reconocido
+    }
+    return INVALID; // valor no reconocido
 }
 
 /**
@@ -308,7 +254,7 @@ void setOutsideZoneId(tripsADT adt, int id){
     if(adt != NULL) adt->outside_zone_id = id;
 }
 
-tripsADT newtripsADT(signed long from_year, signed long to_year){
+tripsADT newtripsADT(signed long from_year, signed long to_year, char ** payment_types, size_t payment_count){
 
     tripsADT new_adt = calloc(CDT_AMMOUNT, sizeof(tripsCDT));
     if (new_adt == NULL) {
@@ -317,44 +263,47 @@ tripsADT newtripsADT(signed long from_year, signed long to_year){
     new_adt->from_year = from_year;
     new_adt->to_year = to_year;
     new_adt->outside_zone_id = INVALID;
+    new_adt->payment_count = payment_count;
 
-    // Reservamos memoria e inicializamos cada estructura de pago individualmente
-    for (int i = 0; i < PAYMENT_COUNT; i++) {
+    // Reservamos el arreglo de punteros a datos_de_pago
+    new_adt->arr_pagos = malloc(payment_count * sizeof(datos_de_pago *));
+    if (new_adt->arr_pagos == NULL) {
+        free(new_adt);
+        return NULL;
+    }
+
+    for (size_t i = 0; i < payment_count; i++) {
         new_adt->arr_pagos[i] = malloc(sizeof(datos_de_pago));
         if (new_adt->arr_pagos[i] == NULL) {
-            // deberías liberar los anteriores y el new_adt para evitar leaks.
-            for (int j = 0; j < i; j++) {
+            for (size_t j = 0; j < i; j++) {
+                free(new_adt->arr_pagos[j]->name);
                 free(new_adt->arr_pagos[j]);
             }
+            free(new_adt->arr_pagos);
             free(new_adt);
             return NULL;
         }
-        //inicializo los contadores en 0
+
+        // Copia propia del nombre: el back no depende de la memoria del front
+        new_adt->arr_pagos[i]->name = strdup(payment_types[i]);
+        if (new_adt->arr_pagos[i]->name == NULL) {
+            free(new_adt->arr_pagos[i]);
+            for (size_t j = 0; j < i; j++) {
+                free(new_adt->arr_pagos[j]->name);
+                free(new_adt->arr_pagos[j]);
+            }
+            free(new_adt->arr_pagos);
+            free(new_adt);
+            return NULL;
+        }
+
         new_adt->arr_pagos[i]->cant_mismo_inicio_fin = 0;
         new_adt->arr_pagos[i]->total_viajes = 0;
         new_adt->arr_pagos[i]->porcentaje = 0.0;
-	    new_adt->arr_pagos[i]->name = NULL; // Por las dudas
     }
-
-    // Inicializamos los nombres estáticos de los medios de pago para la Query 4
-    #ifdef NYC
-        new_adt->arr_pagos[PAY_CARD]->name = STR_PAY_CARD;
-        new_adt->arr_pagos[PAY_CASH]->name = STR_PAY_CASH;
-        new_adt->arr_pagos[PAY_DISPUTE]->name = STR_PAY_DISPUTE;
-        new_adt->arr_pagos[PAY_FLEX]->name = STR_PAY_FLEX;
-        new_adt->arr_pagos[PAY_NO_CHARGE]->name = STR_PAY_NO_CHARGE;
-    #elif defined(CHI)
-        new_adt->arr_pagos[PAY_CREDIT]->name = STR_PAY_CREDIT;
-        new_adt->arr_pagos[PAY_CASH]->name = STR_PAY_CASH;
-        new_adt->arr_pagos[PAY_DISPUTE]->name = STR_PAY_DISPUTE;
-        new_adt->arr_pagos[PAY_MOBILE]->name = STR_PAY_MOBILE;
-        new_adt->arr_pagos[PAY_NO_CHARGE]->name = STR_PAY_NO_CHARGE;
-        new_adt->arr_pagos[PAY_PRCARD]->name = STR_PAY_PRCARD;
-    #endif
 
     return new_adt;
 }
-
 ADTERRCODE addZone(tripsADT tripsadt, int id, char * zone_name, char * b_inicio){
     /*
         Que tengo que hacer:
@@ -621,17 +570,14 @@ ADTERRCODE registerTripData(
         }
 
         // QUERY 4
-        // Verificamos si el año del viaje actual entra en el rango configurado en el ADT
+       // QUERY 4
         if (IsYearInFilterRange(tripsadt, fecha_inicio->anio)) {
-            
-            int pay_idx = getPaymentIndex(payment_type);
-            
-            // Si el medio de pago es válido y se encuentra mapeado en el enum
-            if (pay_idx != INVALID_YEAR) {
-                // 1. Incrementamos siempre el total de viajes para este medio de pago
+
+            int pay_idx = getPaymentIndex(tripsadt, payment_type);
+
+            if (pay_idx != INVALID) {
                 tripsadt->arr_pagos[pay_idx]->total_viajes++;
 
-                // 2. Si inició y terminó en la misma zona, sumamos al contador específico
                 if (strcmp(aux_zonaI->name, aux_name) == 0) {
                     tripsadt->arr_pagos[pay_idx]->cant_mismo_inicio_fin++;
                 }
@@ -788,14 +734,14 @@ ADTERRCODE getBarrioData(tripsADT trips, int hora, long int * propinas, long int
 
 ADTERRCODE getPagosData(tripsADT trips, int metodo, long int * porcentaje, char * payment_type){
 
-    if(metodo < 0 || metodo >= PAYMENT_COUNT){
+    if(metodo < 0 || (size_t)metodo >= trips->payment_count){
         return ADT_PAGOS_OUT_OF_IDX;
     }
     if (trips->arr_pagos[metodo] == NULL) {
-        return ADT_ERR_NO_PAY; // no hay datos estructurados para ese método
+        return ADT_ERR_NO_PAY;
     }
-    *porcentaje = (long int)(trips->arr_pagos[metodo]->porcentaje * 10000);    
-    strcpy(payment_type,trips->arr_pagos[metodo]->name);
+    *porcentaje = (long int)(trips->arr_pagos[metodo]->porcentaje * 10000);
+    strcpy(payment_type, trips->arr_pagos[metodo]->name);
     return ADT_OK;
 }
 
@@ -909,14 +855,15 @@ static void freeBorough(tripsADT tripsadt){
 }
 void freeTripsADT(tripsADT tripsadt){
     if (tripsadt == NULL) return;
-    
-    // Liberamos las estructuras de datos de pago individuales
-    for (size_t i = 0; i < PAYMENT_COUNT; i++) {
+
+    for (size_t i = 0; i < tripsadt->payment_count; i++) {
         if (tripsadt->arr_pagos[i] != NULL) {
-            free(tripsadt->arr_pagos[i]); 
-            // NOTA: No liberamos ->name porque son literales asignados directamente
+            free(tripsadt->arr_pagos[i]->name); // ahora es una copia hecha con strdup
+            free(tripsadt->arr_pagos[i]);
         }
     }
+    free(tripsadt->arr_pagos); // liberamos el arreglo de punteros
+
     freeZone(tripsadt);
     free(tripsadt);
 }

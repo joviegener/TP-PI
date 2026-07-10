@@ -28,12 +28,12 @@ print_error(VALERRCODES err) {
     case BACKEND_OUT_OF_MEMORY:
         printf("ERROR %d: El backend no tiene espacio suficiente para almacenar la informacion\n", err);
         break;
-    case ADT_ERR_NO_BOROUGH:
+    /*case ADT_ERR_NO_BOROUGH:
         printf("ERROR %d: No se encontro un barrio\n", err);
     case ADT_PAGOS_OUT_OF_IDX:
         printf("ERROR %d: Metodo de pago inexistente\n", err);
     case ADT_ERR_NO_PAY:
-        printf("ERROR %d: Metodo de pago \n", err);
+        printf("ERROR %d: Metodo de pago \n", err);*/
     default:
         break;
     }
