@@ -117,7 +117,6 @@ ADTERRCODE getPagosData(tripsADT trips, int metodo, long int * porcentaje, char 
 
 void calcular_porcentajes(tripsADT tripsadt);
 
-size_t addedZones(tripsADT adt);
 /*
 liberan los recursos del array de zonas y barrio
 */

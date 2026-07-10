@@ -68,7 +68,7 @@ typedef enum {FILE_NAME = 0, TRIPS_PATH, ZONES_PATH, FROM_YEAR, TO_YEAR} args_po
 #define HEADER_Q3 COL_Q3_1 ";" COL_Q3_2 ";" COL_Q3_3 ";" COL_Q3_4 ";" COL_Q3_5 "\n"
 #define HEADER_Q4 COL_Q4_1 ";" COL_Q4_2 "\n"
 
-/* Macros que se van a usar dentro de TAD y que difieren dependiendo si son de NY o CHI */
+/* Macros para la generacion de archivos */
 #define MAX_LENGTH_PAYMENT 16
 #define MAX_SIZE_EXTRAS 4
 

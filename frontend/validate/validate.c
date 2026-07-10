@@ -3,76 +3,11 @@
 #include <stdio.h>
 #include "validate.h" 
 
-static VALERRCODES convert_str(char * year_str, char ** endp, signed long * year_number);
-
-
-
-VALERRCODES
-validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num){
-    //si es solo from_year y to_year es NULL, solo verifico que from_year sea valido
-    char * endp;
-
-    //primero tengo que verificar si from_year y to_year fueron pasados como argumentos
-    if(argc <= MIN_ARGS) {
-        //no me pasaron gap de años, retorno -1 en from_year y to_year
-        *from_year_num = NO_YEAR_CODE;
-        *to_year_num = NO_YEAR_CODE;
-        return OK;
-    }
-
-    //tengo mas de 3 args, puedo tene 4 (from_year) o 5 (from_year y to_year)
-    if(convert_str(argv[FROM_YEAR], &endp, from_year_num) != OK || *from_year_num < 0){
-        print_error(INVALID_YEAR);
-        return INVALID_YEAR;
-    }
-
-    // Si me pasaron exactamente cuatro
-    if(argc < MAX_ARGS) {
-        *to_year_num = NO_YEAR_CODE;
-        return OK;
-    }
-
-    //tengo argc == 5 osea hay from_year y to_year.
-    //el from_year ya lo converti, y es valido. Convierto el to_year y los comapro
-    if(argc == MAX_ARGS){
-        if(convert_str(argv[TO_YEAR], &endp, to_year_num) == OK && *to_year_num >= 0){
-            if(*from_year_num <= *to_year_num){
-                return OK;
-            }
-        }
-        print_error(INVALID_YEAR);
-        return INVALID_YEAR;
-    }
-
-    return OK;
-}
-
-VALERRCODES
-validate_args_amount(int argc){
-    if(argc > MAX_ARGS || argc < MIN_ARGS){
-        return INCORRECT_AMOUNT;
-    }
-    return OK;
-}
-
-static VALERRCODES
-convert_str(char * year_str, char ** endp, signed long * year_number){
- 
-    *year_number = strtol(year_str, endp, BASE);
-    if(*(*endp) != '\0'){
-        return INVALID_YEAR;
-    }
-    return OK;
-
-}
-
-VALERRCODES
-validate_load_gen_errors(VALERRCODES err) {
-    if (err) {
-        print_error(err);
-    }
-    return err;
-}
+/*
+    Funcion que convierte el string year_str al anio correspondiente y lo guarda en year_number.
+    Retorna OK si no hubo problemas, INVALID_YEAR si no se puede convertir a anio
+*/
+static VALERRCODES convert_str(char * year_str, signed long * year_number);
 
 
 void
@@ -82,10 +17,10 @@ print_error(VALERRCODES err) {
         printf("ERROR %d: Cantidad de argumentos invalida\n", err);
         break;
     case INVALID_YEAR:
-        printf("ERROR %d: Rango de anios invalido\n", err);
+        printf("ERROR %d: Se envio un anio invalido\n", err);
         break;
     case INVALID_RANGE:
-        printf("ERROR %d: Se envio un anio invalido\n", err);
+        printf("ERROR %d: Se envio un rango de anios invalido\n", err);
         break;
     case COULD_NOT_OPEN:
         printf("Error %d: No se pudo abrir un archivo\n", err);
@@ -96,4 +31,66 @@ print_error(VALERRCODES err) {
     default:
         break;
     }
+}
+
+
+VALERRCODES
+validate_args_amount(int argc) {
+    if(argc > MAX_ARGS || argc < MIN_ARGS){
+        return INCORRECT_AMOUNT;
+    }
+    return OK;
+}
+
+
+static VALERRCODES
+convert_str(char * year_str, signed long * year_number) {
+    char * endp;
+    *year_number = strtol(year_str, &endp, BASE);
+
+    // Si no llego al final es porque encontro un caracter que no fuera un numero durante la conversion
+    if((*endp) != '\0'){
+        return INVALID_YEAR;
+    }
+    return OK;
+}
+
+VALERRCODES
+validate_year_gap(int argc, char * argv[], signed long *from_year_num, signed long *to_year_num) {
+    // Primero se verifica si from_year y to_year fueron pasados como argumentos. Si se los pasa, seran el cuarto y quinto argumento
+    if(argc <= MIN_ARGS) {
+        // No se pasaron anios, retorna NO_YEAR_CODE (-1) en from_year y to_year, pues el tad usa nros negativos para dejar libre un parametro de anio
+        *from_year_num = NO_YEAR_CODE;
+        *to_year_num = NO_YEAR_CODE;
+        return OK;
+    }
+
+    // En esta instancia, hay entre 4 (solo from year) y 5 argumentos (ambos).
+
+    // Se verifica que el anio de inicio sea valido
+    if(convert_str(argv[FROM_YEAR], from_year_num) != OK || *from_year_num < 0){
+        return INVALID_YEAR;
+    }
+
+    // Si se pasaron exactamente cuatro y se llego hasta aca, se paso solo un anio valido, que es el de incio. Se marca entonces que no se especifica el anio de fin
+    if(argc < MAX_ARGS) {
+        *to_year_num = NO_YEAR_CODE;
+        return OK;
+    }
+
+    // En esta instancia hay from_year y to_year.
+    // El from_year ya esta convertido y es valido. Se convierte el to_year y los comapro
+    if(argc == MAX_ARGS){
+        // Primero se verifica que el to_year sea valido
+        if(convert_str(argv[TO_YEAR], to_year_num) != OK || *to_year_num < 0){
+            return INVALID_YEAR;
+        }
+        
+        // Una vez que se sabe que ambos valores son anios validos, se verifica que el rango sea valido tambien
+        if(*from_year_num > *to_year_num){
+            return INVALID_RANGE;
+        }
+    }
+
+    return OK;
 }
