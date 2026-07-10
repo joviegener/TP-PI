@@ -3,10 +3,10 @@
 #include <string.h>
 
 
-#include "../backend/tripsadt.h"
-#include "../frontend/settings/valerrorcodes.h"
-#include "../frontend/settings/gendefines.h"
-#include "../extra/ctablelib/htmlTable.h"
+#include "tripsadt.h"
+#include "valerrorcodes.h"
+#include "gendefines.h"
+#include "htmlTable.h"
 
 
 // Defino los nombres de los archivos de salida HTML
@@ -65,7 +65,6 @@ static void next_zonaFinLocal(tripsADT trips, char * zona_final, int * cantidad_
     // Avanza el índice para el próximo ciclo
     trips->currentZoneFinIdx++;
 }
-
 
 // Hago las funciones de iteradores para los barrios
 

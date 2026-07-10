@@ -18,7 +18,7 @@
     typedef enum { PAY_CREDIT = 0, PAY_CASH, PAY_DISPUTE, PAY_MOBILE, PAY_NO_CHARGE, PAY_PRCARD, PAYMENT_COUNT } PaymentType;
     
     // Constantes de texto para Chicago
-    #define STR_PAY_CREDIT    "Credit card"
+    #define STR_PAY_CREDIT    "Credit Card"
     #define STR_PAY_CASH      "Cash"
     #define STR_PAY_DISPUTE   "Dispute"
     #define STR_PAY_MOBILE    "Mobile"
@@ -765,7 +765,7 @@ void next_barrio(tripsADT trips){
     }
     trips->currentBarrioIdx++;
 }
-ADTERRCODE getBarrioData(tripsADT trips, int hora, double * propinas, double *peajes, double *extra, int *nA){
+ADTERRCODE getBarrioData(tripsADT trips, int hora, long int * propinas, long int *peajes, long int *extra, int *nA){
     if(trips == NULL || trips->barrio_arr == NULL ) {
         return ADT_ERR_FAIL; 
     }
@@ -789,7 +789,7 @@ ADTERRCODE getBarrioData(tripsADT trips, int hora, double * propinas, double *pe
     return ADT_OK;  
 }
 
-ADTERRCODE getPagosData(tripsADT trips, int metodo, double * porcentaje, char * payment_type){
+ADTERRCODE getPagosData(tripsADT trips, int metodo, long int * porcentaje, char * payment_type){
 
     if(metodo < 0 || metodo >= PAYMENT_COUNT){
         return ADT_PAGOS_OUT_OF_IDX;
@@ -797,7 +797,7 @@ ADTERRCODE getPagosData(tripsADT trips, int metodo, double * porcentaje, char * 
     if (trips->arr_pagos[metodo] == NULL) {
         return ADT_ERR_NO_PAY; // no hay datos estructurados para ese método
     }
-    *porcentaje = trips->arr_pagos[metodo]->porcentaje;
+    *porcentaje = (long int)(trips->arr_pagos[metodo]->porcentaje * 10000);    
     strcpy(payment_type,trips->arr_pagos[metodo]->name);
     return ADT_OK;
 }

@@ -111,9 +111,9 @@ ADTERRCODE current_barrio(tripsADT trips, char * barrio_name);
 
 void next_barrio(tripsADT trips);
 
-ADTERRCODE getBarrioData(tripsADT trips, int hora, double * propinas, double *peajes, double *extra, int *nA);
+ADTERRCODE getBarrioData(tripsADT trips, int hora, long int * propinas, long int *peajes, long int *extra, int *nA);
 
-ADTERRCODE getPagosData(tripsADT trips, int metodo, double * porcentaje, char * payment_type);
+ADTERRCODE getPagosData(tripsADT trips, int metodo, long int * porcentaje, char * payment_type);
 
 void calcular_porcentajes(tripsADT tripsadt);
 
