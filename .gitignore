@@ -5,3 +5,8 @@
 /full_datasets/
 taxiCHI
 taxiNYC
+
+generatecsv.c
+generatecsv.h
+generatehtml.c
+generatehtml.h
