@@ -26,9 +26,7 @@ static VALERRCODES createQ1_Q2CSV(tripsADT trips, const char * file_name_Q1, con
     char zona_inicial[MAX_LENGTH_ZONE]; //mismo name para ambas queries
     
     char zona_final_Q1[MAX_LENGTH_ZONE];
-
-    char longest_zona_fin_Q2[MAX_LENGTH_ZONE];
-
+    char zona_final_Q2[MAX_LENGTH_ZONE];
 
     int cantidad_viajes; //para la Q1
 
@@ -42,12 +40,11 @@ static VALERRCODES createQ1_Q2CSV(tripsADT trips, const char * file_name_Q1, con
 
         //guardo la current zona de inicio en la variable establecida
         current_zonaInicial(trips, zona_inicial);
-
+        
         /*impresion de valores para la Q2*/
-        if(strcmp(zona_inicial,OUTSIDE_ZONE) != 0){
-            if(getLongestZonaFin(trips,longest_zona_fin_Q2,&distancia, &date, &tiempo)==ADT_OK){
-            fprintf(fileQ2, "%s;%s;%d/%d/%d %d:%d:%d;%d\n", zona_inicial, longest_zona_fin_Q2, date.dia, date.mes, date.anio, tiempo.hora, tiempo.minutos, tiempo.segundos, distancia);            }
-        }
+        if(getLongestZonaFin(trips,zona_final_Q2, &distancia, &date, &tiempo)==ADT_OK){
+        fprintf(fileQ2, "%s;%s;%d/%d/%d %d:%d:%d;%d\n", zona_inicial, zona_final_Q2, date.dia, date.mes, date.anio, tiempo.hora, tiempo.minutos, tiempo.segundos, distancia);            }
+
 
         /*Impresion de valores para la Q1*/
         //recorro el vector de zonas de fin de esa zona de inicio

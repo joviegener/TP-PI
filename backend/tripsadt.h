@@ -14,7 +14,8 @@ typedef enum {
     ADT_ERR_NO_PAY,
     ADT_ERR_NO_ZONES,
     ADT_ERR_NO_ADT,
-    ADT_ERR_NO_BOROUGH
+    ADT_ERR_NO_BOROUGH,
+    ADT_ERR_NO_LONGEST
 } ADTERRCODE;
 
 typedef struct fecha{
@@ -86,6 +87,7 @@ void toBegin_zonaInicial(tripsADT trips);
 int hasNext_zonaInicial(tripsADT trips);
 //copio en name la zona en la que etoy parada
 void current_zonaInicial(tripsADT trips, char * name);
+
 //me voy a la proxima zona de incio
 void next_zonaInicial(tripsADT trips);
 //iteradores de la zona de fin
@@ -95,16 +97,24 @@ int hasNext_zonaFin(tripsADT trips);
 
 void next_zonaFin(tripsADT trips);
 
+void setOutsideZoneId(tripsADT adt, int id);
+
 ADTERRCODE getZonaFinData(tripsADT trips, char * name_zona_fin, int *total_trips);
-ADTERRCODE getLongestZonaFin(tripsADT trips, char * zona_fin, int *distance, fecha * date, hora * tiempo);
+
+ADTERRCODE getLongestZonaFin(tripsADT trips, char * name, int *distance, fecha * date, hora * tiempo);
+
 void toBegin_barrio(tripsADT trips);
+
 ADTERRCODE hasNext_barrio(tripsADT trips);
+
 ADTERRCODE current_barrio(tripsADT trips, char * barrio_name);
+
 void next_barrio(tripsADT trips);
 
 ADTERRCODE getBarrioData(tripsADT trips, int hora, double * propinas, double *peajes, double *extra, int *nA);
 
 ADTERRCODE getPagosData(tripsADT trips, int metodo, double * porcentaje, char * payment_type);
+
 void calcular_porcentajes(tripsADT tripsadt);
 
 size_t addedZones(tripsADT adt);

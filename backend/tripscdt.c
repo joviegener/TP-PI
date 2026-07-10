@@ -114,6 +114,8 @@ typedef struct tripsCDT{
     signed long from_year;
     signed long to_year;
 
+    int outside_zone_id;
+
     //array de punteros a struct datos de pago
     datos_de_pago * arr_pagos[PAYMENT_COUNT];
 
@@ -302,6 +304,9 @@ static ADTERRCODE growArray(void ** array, size_t * capacity, size_t ammount, si
     *capacity = newCap;
     return ADT_OK;
 }
+void setOutsideZoneId(tripsADT adt, int id){
+    if(adt != NULL) adt->outside_zone_id = id;
+}
 
 tripsADT newtripsADT(signed long from_year, signed long to_year){
 
@@ -311,7 +316,8 @@ tripsADT newtripsADT(signed long from_year, signed long to_year){
     }
     new_adt->from_year = from_year;
     new_adt->to_year = to_year;
-    
+    new_adt->outside_zone_id = INVALID;
+
     // Reservamos memoria e inicializamos cada estructura de pago individualmente
     for (int i = 0; i < PAYMENT_COUNT; i++) {
         new_adt->arr_pagos[i] = malloc(sizeof(datos_de_pago));
@@ -327,7 +333,7 @@ tripsADT newtripsADT(signed long from_year, signed long to_year){
         new_adt->arr_pagos[i]->cant_mismo_inicio_fin = 0;
         new_adt->arr_pagos[i]->total_viajes = 0;
         new_adt->arr_pagos[i]->porcentaje = 0.0;
-	new_adt->arr_pagos[i]->name = NULL; // Por las dudas
+	    new_adt->arr_pagos[i]->name = NULL; // Por las dudas
     }
 
     // Inicializamos los nombres estáticos de los medios de pago para la Query 4
@@ -521,7 +527,6 @@ ADTERRCODE registerTripData(
     bool has_tolls, 
     bool has_extra_charges,
     double total_amount
-
 ){
     //PRIMERO QUE NADA ORDENO EL VECTOR DE ZONAS POR ID y barrios Por nombre
     static int sorted = 0;
@@ -573,30 +578,31 @@ ADTERRCODE registerTripData(
         zona_inicio * aux_zonaI = tripsadt->arr_zonas_inicio[idx_zonaI];
         longest_zona_fin * aux_longest = aux_zonaI->longest_distance_trip;
 
-        if (aux_longest == NULL) {
-            // Es el primer viaje: creamos la estructura
-            aux_longest = malloc(sizeof(*aux_longest));
-            if (aux_longest == NULL){
-                return ADT_ERR_MEM;
-            }
-            aux_zonaI->longest_distance_trip = aux_longest;
-            
-            // Le asignamos directamente los datos del viaje actual (incluyendo trip_dist)
-            cargarDatosLongest(aux_longest, aux_name, fecha_inicio, hora_inicio, duration_minutes, trip_dist);
-        } 
-        else {
-            // Ya existía un viaje: comparamos distancias
-            if (trip_dist > aux_longest->dist) {
+        if (zona_i != tripsadt->outside_zone_id && zona_f != tripsadt->outside_zone_id){
+            if (aux_longest == NULL) {
+                // Es el primer viaje: creamos la estructura
+                aux_longest = malloc(sizeof(*aux_longest));
+                if (aux_longest == NULL){
+                    return ADT_ERR_MEM;
+                }
+                aux_zonaI->longest_distance_trip = aux_longest;
+                
+                // Le asignamos directamente los datos del viaje actual (incluyendo trip_dist)
                 cargarDatosLongest(aux_longest, aux_name, fecha_inicio, hora_inicio, duration_minutes, trip_dist);
             } 
-            else if (trip_dist == aux_longest->dist) {
-                //Misma distancia, desempatamos optando por el más RECIENTE (> 0)
-                if (compararCronologia(fecha_inicio, hora_inicio, &aux_longest->fecha_i, &aux_longest->hora_i) > 0) {
+            else {
+                // Ya existía un viaje: comparamos distancias
+                if (trip_dist > aux_longest->dist) {
                     cargarDatosLongest(aux_longest, aux_name, fecha_inicio, hora_inicio, duration_minutes, trip_dist);
+                } 
+                else if (trip_dist == aux_longest->dist) {
+                    //Misma distancia, desempatamos optando por el más RECIENTE (> 0)
+                    if (compararCronologia(fecha_inicio, hora_inicio, &aux_longest->fecha_i, &aux_longest->hora_i) > 0) {
+                        cargarDatosLongest(aux_longest, aux_name, fecha_inicio, hora_inicio, duration_minutes, trip_dist);
+                    }
                 }
             }
         }
-
         //DATOS PARA LA QUERY 3
         barrioPTR aux_barrio_ptr = aux_zonaI->barrio_inicio;
         //indexo el vector de horas del barrio con hora_inicio->hora y actualizo 
@@ -613,7 +619,6 @@ ADTERRCODE registerTripData(
             aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].monto_total_cargos_extra += total_amount;
             aux_barrio_ptr->datos_horas_arr[hora_inicio->hora].cant_viajes_cargos_extra++;
         }
-
 
         // QUERY 4
         // Verificamos si el año del viaje actual entra en el rango configurado en el ADT
@@ -713,20 +718,20 @@ ADTERRCODE getZonaFinData(tripsADT trips, char * name_zona_fin, int *total_trips
     return ADT_ERR_NO_ZONES;
 }
 
-ADTERRCODE getLongestZonaFin(tripsADT trips, char * zona_fin, int *distance, fecha * date, hora * tiempo){
+ADTERRCODE getLongestZonaFin(tripsADT trips, char * name, int *distance, fecha * date, hora * tiempo){
     //mientras se le haya cargado algun viaje reservo los valores
-    if(trips->arr_zonas_inicio == NULL) {
+    if(trips == NULL || trips->arr_zonas_inicio == NULL) {
         return ADT_ERR_NO_ZONES ;
     }
 
     struct longest_zona_fin * zona_actual_longest = trips->arr_zonas_inicio[trips->currentZoneIdx]->longest_distance_trip;
     if (zona_actual_longest == NULL) {
-        return ADT_ERR_NO_ZONES;   // o un código nuevo tipo ADT_NO_LONGEST
+        return ADT_ERR_NO_LONGEST;   // o un código nuevo tipo ADT_NO_LONGEST
     }
-    strcpy(zona_fin, zona_actual_longest->name);
     *distance = zona_actual_longest->dist; //luego en el print redondeo a dos
     *date = zona_actual_longest->fecha_i;
     *tiempo = zona_actual_longest->hora_i;
+    strcpy(name, zona_actual_longest->name);
     return ADT_OK;
 
 }

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "valerrorcodes.h"
 #include "readcsv.h"
-
+#include "gendefines.h"
 #define MAX_POR_LINEA 256
 #define DELIM ";\n"
 
@@ -17,7 +17,6 @@ parsearLinea(char * row, char * columnas[], int max_columnas) {
         token = strtok(NULL, DELIM);
     }
 }
-
 
 static void
 obtenerTiempo(char * columnas[], fecha * fecha, hora * horario) {
@@ -52,6 +51,9 @@ readLoadZones(char * filename, tripsADT adt) {
         // Prepara los datos para pasarle al adt, pasando de un string a lo que corresponda
         int id = atoi(columnas[ID]);
         char * zona = columnas[ZONE];
+        if(strcmp(zona, OUTSIDE_ZONE) == 0){
+            setOutsideZoneId(adt, id);
+        }
         char * barrio = columnas[BOROUGH];
         err = addZone(adt, id, zona, barrio);
         if (err != ADT_OK) {
